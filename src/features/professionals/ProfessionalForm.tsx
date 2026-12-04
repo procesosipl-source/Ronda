@@ -24,6 +24,7 @@ export function ProfessionalForm({ professional, onDone }: { professional?: Prof
       licenseNumber: professional?.license_number ?? '',
       phone: professional?.phone ?? '',
       email: professional?.email ?? '',
+      appointmentMinutes: professional?.appointment_minutes?.toString() ?? '',
     },
   })
   const licenseKind = useWatch({ control, name: 'licenseKind' })
@@ -96,6 +97,15 @@ export function ProfessionalForm({ professional, onDone }: { professional?: Prof
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="phone" label="Teléfono (opcional)" inputProps={{ type: 'tel', autoComplete: 'off', ...register('phone') }} />
         <FormField id="email" label="Email (opcional)" error={errors.email?.message} inputProps={{ type: 'email', autoComplete: 'off', ...register('email') }} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <FormField
+          id="appointmentMinutes"
+          label="Duración de sus turnos, en minutos (opcional)"
+          error={errors.appointmentMinutes?.message}
+          inputProps={{ type: 'number', inputMode: 'numeric', min: 5, max: 480, step: 5, ...register('appointmentMinutes') }}
+        />
+        <p className="text-[0.8rem] text-ink-3">Dejala vacía para usar la duración de la clínica. Cambiarla cambia su agenda al instante.</p>
       </div>
       {mutation.isError && <Notice tone="danger">{mutation.error.message}</Notice>}
       <button type="submit" disabled={mutation.isPending} className={primaryButtonClass}>

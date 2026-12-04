@@ -21,7 +21,7 @@ function toError(error: { code?: string; message: string }): ProfessionalError {
 }
 
 const professionalColumns =
-  'id, first_name, last_name, license_kind, license_province, license_number, phone, email, user_id, discipline_id, discipline:discipline(code, name), user:user_profile(full_name)'
+  'id, first_name, last_name, appointment_minutes, license_kind, license_province, license_number, phone, email, user_id, discipline_id, discipline:discipline(code, name), user:user_profile(full_name)'
 
 export async function listProfessionals(institutionId: string) {
   const { data, error } = await supabase

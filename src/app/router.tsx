@@ -11,6 +11,7 @@ import { PatientsPage } from '../features/patients/PatientsPage'
 import { PayersPage } from '../features/payers/PayersPage'
 import { ProfessionalPage } from '../features/professionals/ProfessionalPage'
 import { ProfessionalsPage } from '../features/professionals/ProfessionalsPage'
+import { AgendaPage } from '../features/schedule/AgendaPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'agenda', element: <AgendaPage /> },
       { path: 'pacientes', element: <PatientsPage /> },
       { path: 'pacientes/nuevo', element: <NewPatientPage /> },
       { path: 'pacientes/:patientId', element: <PatientPage /> },

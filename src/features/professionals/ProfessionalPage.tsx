@@ -9,6 +9,7 @@ import { Item, Panel, secondaryButtonClass, selectClass } from '../../components
 import { schemaResolver } from '../../lib/formValidation'
 import { useInstitution } from '../institutions/institutionContext'
 import { displayName, formatDate, todayInMendoza } from '../patients/patientRules'
+import { formatMinutes } from '../schedule/agendaRules'
 import { ProfessionalForm } from './ProfessionalForm'
 import { scheduleSchema, type ScheduleValues } from './professionalForms'
 import {
@@ -93,6 +94,7 @@ export function ProfessionalPage() {
             <Item label="Matrícula">{formatLicense(p)}</Item>
             <Item label="Teléfono">{p.phone ?? 'Sin cargar'}</Item>
             <Item label="Email">{p.email ?? 'Sin cargar'}</Item>
+            <Item label="Duración de los turnos">{p.appointment_minutes === null ? 'La de la clínica' : formatMinutes(p.appointment_minutes)}</Item>
           </dl>
         </Panel>
 

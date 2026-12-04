@@ -21,6 +21,13 @@ export const professionalSchema = z
     licenseNumber: z.string().trim(),
     phone: z.string().trim(),
     email: optionalEmail,
+    /** Vacío = usa la duración de la clínica. */
+    appointmentMinutes: z
+      .string()
+      .trim()
+      .refine((value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 5 && Number(value) <= 480), {
+        message: 'Escribí una duración entre 5 y 480 minutos, o dejala vacía.',
+      }),
   })
   .refine((v) => v.licenseKind === '' || v.licenseNumber !== '', {
     message: 'Escribí el número de matrícula.',
@@ -45,6 +52,7 @@ export function professionalRow(values: ProfessionalValues) {
     license_number: hasLicense ? v.licenseNumber : null,
     phone: v.phone === '' ? null : v.phone,
     email: v.email === '' ? null : v.email.toLowerCase(),
+    appointment_minutes: v.appointmentMinutes === '' ? null : Number(v.appointmentMinutes),
   }
 }
 

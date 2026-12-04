@@ -11,6 +11,7 @@ const base = {
   licenseNumber: '',
   phone: '',
   email: '',
+  appointmentMinutes: '',
 }
 
 describe('matrícula', () => {
@@ -30,6 +31,16 @@ describe('matrícula', () => {
   it('sin tipo no se guarda número ni provincia; la nacional no guarda provincia', () => {
     expect(professionalRow({ ...base, licenseNumber: '999' })).toMatchObject({ license_kind: null, license_number: null, license_province: null })
     expect(professionalRow({ ...base, licenseKind: 'national', licenseNumber: '5' })).toMatchObject({ license_kind: 'national', license_province: null })
+  })
+})
+
+describe('duración de los turnos', () => {
+  it('es opcional y, si está, va entre 5 y 480 minutos', () => {
+    expect(professionalSchema.safeParse({ ...base, appointmentMinutes: '30' }).success).toBe(true)
+    expect(professionalSchema.safeParse({ ...base, appointmentMinutes: '3' }).success).toBe(false)
+    expect(professionalSchema.safeParse({ ...base, appointmentMinutes: '45.5' }).success).toBe(false)
+    expect(professionalRow({ ...base, appointmentMinutes: '' }).appointment_minutes).toBeNull()
+    expect(professionalRow({ ...base, appointmentMinutes: '50' }).appointment_minutes).toBe(50)
   })
 })
 

@@ -184,3 +184,9 @@ from (values
 ) as t(document_number, professional_id, team_role)
 join public.professional pr on pr.id = t.professional_id
 join public.patient p on p.institution_id = pr.institution_id and p.document_number = t.document_number;
+
+-- ---------------------------------------------------------------------------
+-- Duración de los turnos (semana 10): la institución usa 45 minutos por defecto;
+-- Carla Montaña hace controles de psiquiatría de 30 minutos en Los Álamos.
+-- ---------------------------------------------------------------------------
+update public.professional set appointment_minutes = 30 where id = 'c0000000-0000-0000-0000-000000000002';

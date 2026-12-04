@@ -167,6 +167,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"institution_setting": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "institution_setting_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: true
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"membership": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"role_id": string,"updated_at": string | null,"updated_by": string | null,"user_id": string
@@ -423,14 +443,14 @@ isOneToOne: false
                   ]
                 },"professional": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"discipline_id": string,"email": string | null,"first_name": string,"id": string,"institution_id": string,"last_name": string,"license_kind": string | null,"license_number": string | null,"license_province": string | null,"phone": string | null,"updated_at": string | null,"updated_by": string | null,"user_id": string | null
+                    "appointment_minutes": number | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"discipline_id": string,"email": string | null,"first_name": string,"id": string,"institution_id": string,"last_name": string,"license_kind": string | null,"license_number": string | null,"license_province": string | null,"phone": string | null,"updated_at": string | null,"updated_by": string | null,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"discipline_id": string,"email"?: string | null,"first_name": string,"id"?: string,"institution_id": string,"last_name": string,"license_kind"?: string | null,"license_number"?: string | null,"license_province"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"user_id"?: string | null
+                    "appointment_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"discipline_id": string,"email"?: string | null,"first_name": string,"id"?: string,"institution_id": string,"last_name": string,"license_kind"?: string | null,"license_number"?: string | null,"license_province"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"discipline_id"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"institution_id"?: string,"last_name"?: string,"license_kind"?: string | null,"license_number"?: string | null,"license_province"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"user_id"?: string | null
+                    "appointment_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"discipline_id"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"institution_id"?: string,"last_name"?: string,"license_kind"?: string | null,"license_number"?: string | null,"license_province"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -586,10 +606,18 @@ isOneToOne: false
 "module_enabled":
 { Args: { "p_institution_id": string,"p_module_code": string }; Returns: boolean
                            },
+"professional_availability":
+{ Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
+              "end_time": string,"ends_at": string,"site_id": string,"site_name": string,"slot_date": string,"start_time": string,"starts_at": string
+            }[]
+                           },
 "search_patients":
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {
               "birth_date": string,"chosen_name": string,"document_number": string,"document_type": string,"first_name": string,"id": string,"last_name": string,"status_name": string
             }[]
+                           },
+"set_default_appointment_minutes":
+{ Args: { "p_institution_id": string,"p_minutes": number }; Returns: boolean
                            },
 "set_member_roles":
 { Args: { "p_institution_id": string,"p_reason": string,"p_role_codes": (string)[],"p_user_id": string }; Returns: boolean

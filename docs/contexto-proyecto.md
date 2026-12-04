@@ -334,11 +334,13 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 9 (04/12/2026):** profesionales con disciplina y matrícula, horarios con vigencia y sin superposiciones, equipo tratante auditado; Profesional ya ve a los pacientes de sus equipos ([ADR 0007](decisiones/0007-profesionales-horarios-y-equipo-tratante.md)). Con esto se cierra la Fase B (Hito 1).
 
-**Para arrancar la semana 10** (disponibilidad calculada)
+- **Semana 10 (04/12/2026):** duración de los turnos de la clínica (45 minutos) con duración propia opcional por profesional; disponibilidad calculada en la base y agenda semanal ([ADR 0008](decisiones/0008-duracion-de-turnos-y-disponibilidad.md)).
 
-1. Revisar los flujos 04 (agendar un turno) y 07 (bloqueos y feriados).
-2. Decidir la duración de los turnos: por institución, por disciplina o por profesional (regla 11: va en configuración).
-3. Calcular la disponibilidad desde `schedule_template` en la base, sin generar turnos de antemano.
+**Para arrancar la semana 11** (nuevo turno y turnos recurrentes)
+
+1. Revisar los flujos 04 (agendar), 05 (el día del turno) y 06 (ausente, cancelación y reprogramación) para sacar los estados del turno.
+2. Decidir el catálogo de tipos de sesión y si el sobreturno pide motivo.
+3. Restar los turnos tomados de `professional_availability` y validar en la base que dos turnos no se pisen.
 
 **Quedó para más adelante**
 

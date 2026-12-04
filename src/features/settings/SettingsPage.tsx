@@ -1,9 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Notice } from '../../components/Notice'
+import { FormField } from '../../components/FormField'
+import { Notice, primaryButtonClass } from '../../components/Notice'
 import { supabase } from '../../lib/supabase'
 import { useInstitution } from '../institutions/institutionContext'
 import { MembersPanel } from '../members/MembersPanel'
+import { getDefaultAppointmentMinutes, setDefaultAppointmentMinutes } from '../schedule/agendaApi'
+import { formatMinutes } from '../schedule/agendaRules'
 
 /** Configuración de la institución. Solo Dirección (la base lo garantiza; acá solo se refleja). */
 export function SettingsPage() {
@@ -32,6 +35,7 @@ export function SettingsPage() {
         <p className="mt-1 text-ink-2">{current.name}</p>
       </div>
       <MembersPanel onDone={setToast} />
+      <AppointmentDurationPanel onDone={setToast} />
       <ModulesPanel />
       {toast !== null && (
         <p role="status" className="fixed bottom-4 left-1/2 z-30 w-[min(90vw,420px)] -translate-x-1/2 rounded-control bg-ink px-4 py-3 text-white">
@@ -88,6 +92,77 @@ function ModulesPanel() {
           })}
         </ul>
       )}
+    </section>
+  )
+}
+
+/** Duración de los turnos de la clínica (ADR 0008). Cada profesional puede tener la suya en su ficha. */
+function AppointmentDurationPanel({ onDone }: { onDone: (message: string) => void }) {
+  const { current } = useInstitution()
+  const queryClient = useQueryClient()
+  const minutes = useQuery({
+    queryKey: ['default-appointment-minutes', current.id],
+    queryFn: () => getDefaultAppointmentMinutes(current.id),
+  })
+  const [value, setValue] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const mutation = useMutation({
+    mutationFn: (next: number) => setDefaultAppointmentMinutes(current.id, next),
+    onSuccess: (_d, next) => {
+      setValue('')
+      void queryClient.invalidateQueries({ queryKey: ['default-appointment-minutes', current.id] })
+      void queryClient.invalidateQueries({ queryKey: ['availability', current.id] })
+      onDone(`Listo: los turnos ahora duran ${formatMinutes(next)}.`)
+    },
+  })
+
+  const submit = () => {
+    const next = Number(value)
+    if (!/^d+$/.test(value.trim()) || next < 5 || next > 480) {
+      setError('Escribí una duración entre 5 y 480 minutos.')
+      return
+    }
+    setError(null)
+    mutation.mutate(next)
+  }
+
+  return (
+    <section className="rounded-card border border-line bg-surface shadow-card">
+      <header className="border-b border-line px-4 py-3.5 sm:px-5">
+        <h2 className="text-[1.1rem] font-semibold">Duración de los turnos</h2>
+      </header>
+      <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+        {minutes.isError ? (
+          <Notice tone="danger">{minutes.error.message}</Notice>
+        ) : (
+          <p className="text-ink-2">
+            Hoy los turnos duran{' '}
+            <strong className="font-semibold text-ink">{minutes.data === undefined ? '…' : formatMinutes(minutes.data)}</strong>. Vale para los profesionales que
+            no tienen una duración propia en su ficha. Al cambiarla, la agenda cambia al instante.
+          </p>
+        )}
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            submit()
+          }}
+          noValidate
+        >
+          <div className="w-[200px]">
+            <FormField
+              id="defaultMinutes"
+              label="Nueva duración, en minutos"
+              error={error ?? undefined}
+              inputProps={{ type: 'number', inputMode: 'numeric', min: 5, max: 480, step: 5, value, onChange: (e) => setValue(e.target.value) }}
+            />
+          </div>
+          <button type="submit" disabled={mutation.isPending || value === ''} className={`px-4 ${primaryButtonClass}`}>
+            {mutation.isPending ? 'Guardando…' : 'Cambiar duración'}
+          </button>
+        </form>
+        {mutation.isError && <Notice tone="danger">{mutation.error.message}</Notice>}
+      </div>
     </section>
   )
 }
