@@ -82,9 +82,9 @@ Ronda se usa **únicamente en modo claro**, aunque el sistema operativo o el nav
   3. **Al pie**, separado del resto: Configuración y Ayuda.
 
   El primer bloque no lleva encabezado a propósito: es lo que se usa todos los días y no necesita que lo expliquen. El encabezado de grupo va en 11 px, 600, `--ink-3`, mayúsculas, con `letter-spacing` de .04em.
-- **Íconos del menú:** trazo, nunca rellenos. SVG de 24 × 24 dibujados a 18 px, `stroke-width` 1.8, `stroke="currentColor"`, extremos y uniones redondeados. El ícono toma el color del texto del ítem, así que el activo se pone naranja solo. En celular el menú se vuelve una barra horizontal y los encabezados de grupo se ocultan.
+- **Íconos del menú:** trazo, nunca rellenos. SVG de 24 × 24 dibujados a 18 px, `stroke-width` 1.8, `stroke="currentColor"`, extremos y uniones redondeados. El ícono toma el color del texto del ítem, así que el activo se pone naranja solo. En celular el menú completo se abre desde "Más", en la barra de abajo.
 - **Barra superior blanca** con la persona usuaria, su rol y, si pertenece a varias instituciones, el selector de institución.
-- **En celular** (menos de 900 px) el menú lateral pasa a una barra horizontal desplazable arriba, y todo el contenido va en una columna.
+- **En celular** (menos de 900 px) arriba queda un encabezado chico (símbolo y nombre de la institución) y abajo una **barra fija** de 68 px con cuatro accesos: la pantalla de inicio del rol (Panel, Mi día o Inicio), Agenda, Pacientes y **Más**. "Más" abre una hoja desde abajo con el resto del menú, la institución, el usuario y Salir. Todo el contenido va en una columna (decidido el 04/12/2026, ADR 0012).
 
 ## Componentes
 

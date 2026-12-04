@@ -18,7 +18,7 @@ function toError(error: { code?: string; message: string }): DayPanelError {
 export async function listDayAppointments(institutionId: string, date: string) {
   const { data, error } = await supabase
     .from('appointment')
-    .select('id, professional_id, starts_at, ends_at, status, is_overbook, confirmed_at, confirmed_via, arrived_at, started_at, finished_at, no_show_at, patient:patient(id, first_name, last_name, chosen_name, coverage:patient_coverage(valid_to, payer:payer(name))), professional:professional(id, first_name, last_name, user_id, discipline:discipline(code, name)), session_type:session_type(name), site:site(id, name)')
+    .select('id, professional_id, starts_at, ends_at, status, is_overbook, confirmed_at, confirmed_via, arrived_at, started_at, finished_at, no_show_at, patient:patient(id, first_name, last_name, chosen_name, document_number, coverage:patient_coverage(valid_to, payer:payer(name))), professional:professional(id, first_name, last_name, user_id, discipline:discipline(code, name)), session_type:session_type(name), site:site(id, name)')
     .eq('institution_id', institutionId)
     .gte('starts_at', mendozaInstant(date, '00:00'))
     .lt('starts_at', mendozaInstant(addDays(date, 1), '00:00'))

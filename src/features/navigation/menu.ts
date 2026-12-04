@@ -37,24 +37,30 @@ export interface MenuSection {
   path?: string
   /** Cuándo llega, si todavía no está construida. Se muestra al tocar la etiqueta "Próximamente". */
   arrives?: string
+  /** Nombre corto para la barra de abajo del celular, si el largo no entra. */
+  shortLabel?: string
 }
 
 const everyone: readonly RoleCode[] = roleCodes
 
 /**
- * Quiénes empiezan en Inicio. Recepción y Administración empiezan en el Panel de turnos
- * (docs/pantallas/panel-del-dia.md); si además tienen uno de estos roles, conservan Inicio.
+ * Con qué pantalla empieza cada persona (decidido el 04/12/2026, ADR 0011 y 0012):
+ * Dirección, Coordinación y Enfermería en Inicio; Recepción y Administración en el Panel de turnos;
+ * Profesional en Mi día. Con varios roles gana el primero de esa lista.
  */
-export const homeRoles: readonly RoleCode[] = ['director', 'coordinator', 'professional', 'nursing']
+export const homeRoles: readonly RoleCode[] = ['director', 'coordinator', 'nursing']
 
-/** ¿Esta persona entra directo al Panel de turnos? */
-export function startsOnDayPanel(roles: readonly string[]): boolean {
-  return roles.some((r) => r === 'reception' || r === 'administration') && !roles.some((r) => (homeRoles as readonly string[]).includes(r))
+export function startPath(roles: readonly string[]): '/' | '/panel' | '/mi-dia' {
+  if (roles.some((r) => (homeRoles as readonly string[]).includes(r))) return '/'
+  if (roles.some((r) => r === 'reception' || r === 'administration')) return '/panel'
+  if (roles.includes('professional')) return '/mi-dia'
+  return '/'
 }
 
 export const menuSections: readonly MenuSection[] = [
   { key: 'home', label: 'Inicio', icon: 'home', group: 'daily', roles: homeRoles, path: '/' },
-  { key: 'day-panel', label: 'Panel de turnos', icon: 'clipboard', group: 'daily', roles: everyone, path: '/panel' },
+  { key: 'my-day', label: 'Mi día', icon: 'home', group: 'daily', roles: ['professional'], path: '/mi-dia' },
+  { key: 'day-panel', label: 'Panel de turnos', icon: 'clipboard', group: 'daily', roles: everyone, path: '/panel', shortLabel: 'Panel' },
   { key: 'schedule', label: 'Agenda', icon: 'calendar', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception', 'professional'], path: '/agenda' },
   { key: 'patients', label: 'Pacientes', icon: 'user', group: 'daily', roles: everyone, path: '/pacientes' },
   { key: 'professionals', label: 'Profesionales', icon: 'stethoscope', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception'], path: '/profesionales' },
@@ -89,4 +95,15 @@ export function groupSections(sections: readonly MenuSection[]): { group: MenuGr
   return (['daily', 'admin', 'footer'] as const)
     .map((group) => ({ group, title: menuGroupTitles[group], sections: sections.filter((s) => s.group === group) }))
     .filter((block) => block.sections.length > 0)
+}
+
+/**
+ * Barra de abajo del celular (docs/pantallas/panel-del-dia.md): la pantalla de inicio de la persona,
+ * Agenda y Pacientes si los ve. El resto del menú va en "Más".
+ */
+export function bottomBarSections(roles: readonly string[], activeModules: readonly string[]): MenuSection[] {
+  const visible = visibleSections(roles, activeModules)
+  const start = visible.find((s) => s.path === startPath(roles))
+  const rest = ['schedule', 'patients'].map((key) => visible.find((s) => s.key === key))
+  return [start, ...rest].filter((s): s is MenuSection => s !== undefined)
 }

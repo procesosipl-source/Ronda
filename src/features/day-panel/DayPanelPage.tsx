@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Modal } from '../../components/Modal'
 import { Notice, primaryButtonClass, tertiaryButtonClass } from '../../components/Notice'
 import { secondaryButtonClass, selectClass } from '../../components/Panel'
@@ -9,8 +9,8 @@ import { displayName, todayInMendoza } from '../patients/patientRules'
 import { disciplineColorClass, professionalName, shortTime } from '../professionals/professionalRules'
 import { listProfessionals, listSites } from '../professionals/professionalsApi'
 import { agendaViewerRoles, getAvailability, getMyProfessional } from '../schedule/agendaApi'
-import { addDays, formatLongDay, mendozaDateTime } from '../schedule/agendaRules'
-import { AffectedList, AppointmentDetail, BlockForm, type AppointmentSummary } from '../schedule/AppointmentActions'
+import { addDays, formatLongDay, formatShortDay, mendozaDateTime } from '../schedule/agendaRules'
+import { AffectedList, AppointmentDetail, BlockForm } from '../schedule/AppointmentActions'
 import { agendaManagerRoles, type AffectedAppointment } from '../schedule/blocksApi'
 import { NewAppointmentForm } from '../schedule/NewAppointmentForm'
 import type { SeriesResult } from '../schedule/appointmentsApi'
@@ -18,24 +18,19 @@ import { advanceAppointment, currentPayer, listDayAppointments, undoAppointmentS
 import {
   confirmationChannels,
   countBy,
+  matchesSearch,
   groupAppointments,
   groupTitles,
+  matchesFilter,
   pendingNoShows,
   professionalsToday,
   rowAction,
   statusTag,
   undoLabel,
   type Filter,
-  type Tone,
 } from './dayPanelRules'
-
-const toneClasses: Record<Tone, string> = {
-  ok: 'bg-ok-soft text-ok',
-  warn: 'bg-warn-soft text-warn',
-  danger: 'bg-danger-soft text-danger',
-  brand: 'bg-primary-soft text-primary',
-  neutral: 'bg-sunk text-ink-2',
-}
+import { summaryOf } from './summary'
+import { toneClasses } from './tones'
 
 const chips: { filter: Filter; label: string }[] = [
   { filter: 'all', label: 'Todos' },
@@ -125,8 +120,41 @@ export function DayPanelPage() {
     { filter: 'unconfirmed', count: unconfirmed, label: 'turnos sin confirmar', attention: true },
   ]
 
+  const notices = (
+    <>
+      {message !== null && (
+        <div className="mt-4 flex flex-col gap-2">
+          <Notice tone="ok">{message.text}</Notice>
+          {message.affected !== undefined && message.affected.length > 0 && <AffectedList affected={message.affected} where="en el horario bloqueado" />}
+        </div>
+      )}
+      {rowError !== null && (
+        <div className="mt-4">
+          <Notice tone="danger">{rowError}</Notice>
+        </div>
+      )}
+    </>
+  )
+
   return (
     <section>
+      <WaitingRoom
+        list={visible}
+        loading={appointments.isPending}
+        error={appointments.isError ? appointments.error.message : null}
+        now={now}
+        title={`${siteName !== undefined ? `${siteName} · ` : ''}${formatShortDay(date)}`}
+        isToday={isToday}
+        onToday={() => setDate(today)}
+        canArrive={canArrive}
+        canActOn={canActOn}
+        busyId={step.isPending ? step.variables.id : null}
+        onStep={(id, s) => step.mutate({ id, step: s })}
+        onOpen={(a) => setDialog({ kind: 'appointment', appointment: a })}
+        onBook={() => setDialog({ kind: 'book' })}
+        notices={notices}
+      />
+      <div className="max-desk:hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[1.6rem] font-semibold">Panel de turnos</h1>
@@ -172,17 +200,7 @@ export function DayPanelPage() {
         })}
       </div>
 
-      {message !== null && (
-        <div className="mt-4 flex flex-col gap-2">
-          <Notice tone="ok">{message.text}</Notice>
-          {message.affected !== undefined && message.affected.length > 0 && <AffectedList affected={message.affected} where="en el horario bloqueado" />}
-        </div>
-      )}
-      {rowError !== null && (
-        <div className="mt-4">
-          <Notice tone="danger">{rowError}</Notice>
-        </div>
-      )}
+      {notices}
 
       <div className="mt-4 grid items-start gap-4 desk:grid-cols-[1fr_300px]">
         <div className="rounded-card border border-line bg-surface shadow-card">
@@ -205,7 +223,7 @@ export function DayPanelPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {(sites.data?.length ?? 0) > 1 && (
-                <select aria-label="Sede" value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} className={`${selectClass} h-9 w-auto`}>
+                <select aria-label="Sede" value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} className="h-9 rounded-control border border-line bg-surface px-2 text-[0.88rem] text-ink">
                   <option value="">Todas las sedes</option>
                   {sites.data?.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -215,7 +233,7 @@ export function DayPanelPage() {
                 </select>
               )}
               {seesAll && (
-                <select aria-label="Profesional" value={professionalFilter} onChange={(e) => setProfessionalFilter(e.target.value)} className={`${selectClass} h-9 w-auto`}>
+                <select aria-label="Profesional" value={professionalFilter} onChange={(e) => setProfessionalFilter(e.target.value)} className="h-9 rounded-control border border-line bg-surface px-2 text-[0.88rem] text-ink">
                   <option value="">Profesionales</option>
                   {[...professionals.entries()].map(([id, p]) => (
                     <option key={id} value={id}>
@@ -354,6 +372,8 @@ export function DayPanelPage() {
         </aside>
       </div>
 
+      </div>
+
       <Modal title={dialog?.kind === 'book' ? 'Nuevo turno' : dialog?.kind === 'block' ? 'Bloquear horario' : 'Turno'} open={dialog !== null} onClose={() => setDialog(null)}>
         {dialog?.kind === 'appointment' && (
           <AppointmentDetail
@@ -372,21 +392,6 @@ export function DayPanelPage() {
   )
 }
 
-function summaryOf(a: PanelAppointment): AppointmentSummary {
-  return {
-    id: a.id,
-    professionalId: a.professional_id,
-    startsAt: a.starts_at,
-    endsAt: a.ends_at,
-    status: a.status,
-    isOverbook: a.is_overbook,
-    patientId: a.patient?.id ?? null,
-    patientName: a.patient !== null ? displayName(a.patient) : 'Paciente',
-    professionalName: a.professional !== null ? professionalName(a.professional) : '',
-    sessionTypeName: a.session_type?.name ?? '',
-    siteName: a.site?.name ?? '',
-  }
-}
 
 const actionLabels: Record<'arrive' | 'start' | 'finish', string> = { arrive: 'Marcar llegada', start: 'Hacer pasar', finish: 'Finalizar' }
 
@@ -639,6 +644,141 @@ function QuickBlock({ ownId, ownName, onDone }: { ownId: string | null; ownName:
     <div className="flex flex-col gap-4">
       {picker}
       {professionalId !== '' ? <BlockForm key={professionalId} professionalId={professionalId} who={name} onDone={onDone} /> : <p className="text-[0.84rem] text-ink-3">Elegí el profesional.</p>}
+    </div>
+  )
+}
+
+const roomSegments: { filter: Filter; label: string }[] = [
+  { filter: 'waiting', label: 'Esperando' },
+  { filter: 'upcoming', label: 'Por llegar' },
+  { filter: 'in_progress', label: 'En consulta' },
+]
+
+/**
+ * Sala de espera (docs/pantallas/panel-del-dia.md, sección 3): el mismo panel en el celular, en tarjetas.
+ * Un botón grande por tarjeta según el estado; el resto de las acciones, en "Más acciones".
+ */
+function WaitingRoom(props: {
+  list: PanelAppointment[]
+  loading: boolean
+  error: string | null
+  now: number
+  title: string
+  isToday: boolean
+  onToday: () => void
+  canArrive: boolean
+  canActOn: (a: PanelAppointment) => boolean
+  busyId: string | null
+  onStep: (id: string, step: Step) => void
+  onOpen: (a: PanelAppointment) => void
+  onBook: () => void
+  notices: ReactNode
+}) {
+  const [segment, setSegment] = useState<Filter>('waiting')
+  const [search, setSearch] = useState('')
+  const found = props.list.filter((a) => matchesSearch(a.patient, search))
+  // Con algo escrito en el buscador se busca en todo el día, sin importar la pestaña.
+  const cards = (search.trim() === '' ? found.filter((a) => matchesFilter(a, segment, props.now)) : found).sort((x, y) => x.starts_at.localeCompare(y.starts_at))
+
+  return (
+    <div className="pb-16 desk:hidden">
+      <h1 className="text-[1.5rem] font-semibold">Sala de espera</h1>
+      <p className="text-ink-2">{props.title}</p>
+      {!props.isToday && (
+        <button type="button" onClick={props.onToday} className={`${tertiaryButtonClass} mt-1 px-0`}>
+          Volver a hoy
+        </button>
+      )}
+
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Buscar paciente o DNI"
+        aria-label="Buscar paciente o DNI"
+        className="mt-4 h-12 w-full rounded-card border border-line bg-surface px-4 text-ink"
+      />
+
+      <div className="mt-3 grid grid-cols-3 gap-1 rounded-card bg-sunk p-1" role="group" aria-label="Ver">
+        {roomSegments.map((s) => {
+          const active = segment === s.filter && search.trim() === ''
+          return (
+            <button
+              key={s.filter}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                setSegment(s.filter)
+                setSearch('')
+              }}
+              className={`min-h-11 rounded-control px-1 text-[0.88rem] ${active ? 'bg-surface font-semibold text-primary shadow-card' : 'text-ink-2'}`}
+            >
+              {s.label} · {countBy(props.list, s.filter, props.now)}
+            </button>
+          )
+        })}
+      </div>
+
+      {props.notices}
+
+      {props.error !== null ? (
+        <div className="mt-4">
+          <Notice tone="danger">{props.error}</Notice>
+        </div>
+      ) : props.loading ? (
+        <p role="status" className="mt-4 text-ink-3">
+          Cargando…
+        </p>
+      ) : cards.length === 0 ? (
+        <p className="mt-4 text-ink-2">{search.trim() !== '' ? `No encontramos a nadie con "${search.trim()}" hoy.` : 'No hay nadie en este grupo.'}</p>
+      ) : (
+        <ul className="mt-4 flex flex-col gap-3">
+          {cards.map((a) => {
+            const tag = statusTag(a, props.now)
+            const payer = currentPayer(a)
+            const action = props.isToday && props.canActOn(a) ? rowAction(a.status) : null
+            const shown = action === 'arrive' && !props.canArrive ? null : action
+            return (
+              <li key={a.id} className="rounded-card border border-line bg-surface p-4 shadow-card">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[1.1rem] font-semibold">{a.patient !== null ? displayName(a.patient) : 'Paciente'}</p>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold whitespace-nowrap tabular-nums ${toneClasses[tag.tone]}`}>{tag.text}</span>
+                </div>
+                <p className="flex items-center gap-2 text-[0.9rem] text-ink-2">
+                  <span className="font-semibold text-ink tabular-nums">{mendozaDateTime(a.starts_at).time}</span>
+                  <span aria-hidden="true" className={`size-2 rounded-full ${disciplineColorClass(a.professional?.discipline?.code)}`} />
+                  {a.professional !== null ? professionalName(a.professional) : ''}
+                </p>
+                <p className="mt-1 text-[0.9rem] text-ink-2">{payer ?? 'Sin cobertura cargada'}</p>
+                <div className="mt-3 flex gap-2">
+                  {shown !== null && (
+                    <button
+                      type="button"
+                      disabled={props.busyId === a.id}
+                      onClick={() => props.onStep(a.id, shown)}
+                      className={`h-12 flex-1 rounded-control font-semibold disabled:opacity-70 ${shown === 'start' ? 'bg-primary-soft text-primary' : 'border border-line bg-surface text-ink'}`}
+                    >
+                      {props.busyId === a.id ? 'Guardando…' : actionLabels[shown]}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => props.onOpen(a)}
+                    aria-label={`Más acciones con el turno de ${a.patient !== null ? displayName(a.patient) : 'este paciente'}`}
+                    className={`h-12 rounded-control border border-line bg-surface px-4 font-semibold text-ink ${shown === null ? 'flex-1' : ''}`}
+                  >
+                    {shown === null ? 'Ver turno' : '•••'}
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <button type="button" onClick={props.onBook} className={`${primaryButtonClass} fixed inset-x-4 bottom-[80px] z-20 h-12 shadow-card`}>
+        Nuevo turno
+      </button>
     </div>
   )
 }

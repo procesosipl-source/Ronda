@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countBy, groupAppointments, pendingNoShows, professionalsToday, rowAction, statusTag, undoLabel, type DayAppointment } from './dayPanelRules'
+import { countBy, groupAppointments, matchesSearch, myDayParts, pendingNoShows, professionalsToday, rowAction, statusTag, undoLabel, type DayAppointment } from './dayPanelRules'
 
 const now = Date.parse('2027-01-11T11:00:00-03:00')
 const at = (time: string) => `2027-01-11T${time}:00-03:00`
@@ -82,5 +82,33 @@ describe('panel de turnos', () => {
     expect(undoLabel('waiting')).toBe('Deshacer la llegada')
     expect(undoLabel('attended')).toBeNull()
     expect(undoLabel('scheduled')).toBeNull()
+  })
+})
+
+describe('sala de espera y mi día', () => {
+  const patient = { first_name: 'Valentín', last_name: 'Núñez', chosen_name: 'Vale', document_number: '45.333.403' }
+
+  it('el buscador encuentra por nombre, nombre elegido, apellido o documento, sin acentos ni puntos', () => {
+    expect(matchesSearch(patient, 'nunez')).toBe(true)
+    expect(matchesSearch(patient, 'Vale Nú')).toBe(true)
+    expect(matchesSearch(patient, '45333')).toBe(true)
+    expect(matchesSearch(patient, 'valentin')).toBe(true)
+    expect(matchesSearch(patient, 'gomez')).toBe(false)
+    expect(matchesSearch(null, 'x')).toBe(false)
+    expect(matchesSearch(null, '  ')).toBe(true)
+  })
+
+  it('arma Mi día: en consulta, siguiente (primero quien espera) y más tarde', () => {
+    const parts = myDayParts(day)
+    expect(parts.current?.id).toBe('b')
+    expect(parts.next?.id).toBe('c')
+    expect(parts.later.map((a) => a.id)).toEqual(['f', 'd', 'e'])
+    expect(parts.attended).toBe(1)
+  })
+
+  it('si nadie espera, sigue el próximo turno por llegar', () => {
+    const parts = myDayParts(day.filter((a) => a.status !== 'waiting' && a.status !== 'in_progress'))
+    expect(parts.current).toBeNull()
+    expect(parts.next?.id).toBe('f')
   })
 })

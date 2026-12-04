@@ -339,14 +339,15 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 - **Semana 11 (04/12/2026):** tipos de sesión por institución, turnos y turnos recurrentes sin superposiciones, sobreturno marcado; dar un turno suma al profesional al equipo tratante ([ADR 0009](decisiones/0009-turnos-y-turnos-recurrentes.md)).
 - **Semana 12 (04/12/2026):** cancelar con motivo y reprogramar vinculando el turno nuevo; la base controla los saltos de estado. Feriados nacionales precargados y propios de cada institución, bloqueos de profesional y cierres de sede, que devuelven los turnos afectados sin tocarlos ([ADR 0010](decisiones/0010-bloqueos-feriados-cancelar-y-reprogramar.md)).
 - **Semana 13 (04/12/2026):** el día del turno con la hora de cada paso, un paso por función del servidor y deshacer el último el mismo día con motivo; Panel de turnos como inicio de Recepción y Administración ([ADR 0011](decisiones/0011-el-dia-del-turno.md)).
+- **Semana 14 (04/12/2026):** barra fija abajo en el celular, Mi día como inicio del profesional y Sala de espera como vista de celular del Panel de turnos ([ADR 0012](decisiones/0012-celular-mi-dia-y-sala-de-espera.md)).
 
-**Para arrancar la semana 14** (Mi día y Sala de espera en el celular)
+**Para arrancar la semana 15** (asistencia y ausentes, ajustes con usuarios)
 
-1. Revisar las maquetas `mi-dia-celular-profesional` y `sala-de-espera-celular-recepcion` en `docs/pantallas/`.
-2. Reutilizar `advance_appointment` y `undo_appointment_step` (ADR 0011): la semana es de pantallas, no de base.
-3. Decidir la barra inferior del celular (Mi día, Agenda, Pacientes, Más) y cómo convive con el menú lateral.
-4. Aplicar en `ronda-dev` las migraciones de las semanas 9 a 13 y probar en el celular.
-5. Cuando salga el decreto de feriados 2027, revisar los trasladables y el 20 de noviembre.
+1. Revisar los flujos 05 y 06: ausente automático al cerrar el día (con el usuario "sistema") y si el ausente consume la autorización (configuración por obra social, llega con Autorizaciones).
+2. Decidir cómo se dispara el cierre del día (tarea programada en la base o Edge Function) y a qué hora.
+3. Mostrar la asistencia en la ficha del paciente (presentes, ausentes, cancelaciones).
+4. Ajustes de Panel, Mi día y Sala de espera con lo que digan los usuarios en el celular.
+5. `ronda-dev` estaba trabado en "Coming up" el 04/12/2026: aplicar las migraciones 9 a 14 cuando se destrabe (o en un proyecto nuevo).
 
 **Quedó para más adelante**
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupSections, visibleSections, startsOnDayPanel } from './menu'
+import { bottomBarSections, groupSections, startPath, visibleSections } from './menu'
 
 const allModules = ['coverage', 'groups', 'inpatient', 'medication']
 const labels = (roles: string[], modules: string[] = allModules) => visibleSections(roles, modules).map((s) => s.label)
@@ -91,14 +91,27 @@ describe('groupSections', () => {
   })
 })
 
-describe('startsOnDayPanel', () => {
-  it('Recepción y Administración empiezan en el Panel de turnos', () => {
-    expect(startsOnDayPanel(['reception'])).toBe(true)
-    expect(startsOnDayPanel(['administration'])).toBe(true)
+describe('startPath', () => {
+  it('cada rol empieza en su pantalla', () => {
+    expect(startPath(['reception'])).toBe('/panel')
+    expect(startPath(['administration'])).toBe('/panel')
+    expect(startPath(['professional'])).toBe('/mi-dia')
+    expect(startPath(['director'])).toBe('/')
+    expect(startPath(['nursing'])).toBe('/')
   })
 
-  it('si además tienen un rol con Inicio, empiezan en Inicio', () => {
-    expect(startsOnDayPanel(['reception', 'professional'])).toBe(false)
-    expect(startsOnDayPanel(['director'])).toBe(false)
+  it('con varios roles gana Inicio, después el Panel y después Mi día', () => {
+    expect(startPath(['professional', 'director'])).toBe('/')
+    expect(startPath(['professional', 'reception'])).toBe('/panel')
+  })
+})
+
+describe('bottomBarSections', () => {
+  const labels = (roles: string[]) => bottomBarSections(roles, []).map((s) => s.shortLabel ?? s.label)
+
+  it('lleva el inicio de la persona, Agenda y Pacientes', () => {
+    expect(labels(['professional'])).toEqual(['Mi día', 'Agenda', 'Pacientes'])
+    expect(labels(['reception'])).toEqual(['Panel', 'Agenda', 'Pacientes'])
+    expect(labels(['nursing'])).toEqual(['Inicio', 'Pacientes'])
   })
 })

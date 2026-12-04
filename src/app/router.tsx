@@ -13,6 +13,7 @@ import { ProfessionalPage } from '../features/professionals/ProfessionalPage'
 import { ProfessionalsPage } from '../features/professionals/ProfessionalsPage'
 import { AgendaPage } from '../features/schedule/AgendaPage'
 import { DayPanelPage } from '../features/day-panel/DayPanelPage'
+import { MyDayPage } from '../features/day-panel/MyDayPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'panel', element: <DayPanelPage /> },
+      { path: 'mi-dia', element: <MyDayPage /> },
       { path: 'agenda', element: <AgendaPage /> },
       { path: 'pacientes', element: <PatientsPage /> },
       { path: 'pacientes/nuevo', element: <NewPatientPage /> },
