@@ -9,10 +9,13 @@ import { getDefaultAppointmentMinutes, setDefaultAppointmentMinutes } from '../s
 import { sessionTypeEditorRoles } from '../schedule/appointmentsApi'
 import { SessionTypesPanel } from '../schedule/SessionTypesPanel'
 import { formatMinutes } from '../schedule/agendaRules'
+import { HolidaysPanel, SiteBlocksPanel } from '../schedule/AgendaSettingsPanels'
+import { agendaManagerRoles } from '../schedule/blocksApi'
 
 /**
  * Configuración de la institución. Usuarios, módulos y duración de los turnos: solo Dirección.
- * Tipos de sesión: también Coordinación y Administración. La base lo garantiza; acá solo se refleja.
+ * Tipos de sesión: también Coordinación y Administración. Feriados y cierres de sede: también Recepción.
+ * La base lo garantiza; acá solo se refleja.
  */
 export function SettingsPage() {
   const { current } = useInstitution()
@@ -26,12 +29,13 @@ export function SettingsPage() {
 
   const isDirector = current.roles.some((role) => role.code === 'director')
   const canEditSessionTypes = current.roles.some((role) => sessionTypeEditorRoles.includes(role.code))
+  const canManageAgenda = current.roles.some((role) => agendaManagerRoles.includes(role.code))
 
-  if (!isDirector && !canEditSessionTypes) {
+  if (!isDirector && !canEditSessionTypes && !canManageAgenda) {
     return (
       <section>
         <h1 className="text-[1.6rem] font-semibold">Configuración</h1>
-        <p className="mt-2 text-ink-2">Esta sección es para Dirección, Coordinación y Administración.</p>
+        <p className="mt-2 text-ink-2">Esta sección es para Dirección, Coordinación, Administración y Recepción.</p>
       </section>
     )
   }
@@ -45,6 +49,8 @@ export function SettingsPage() {
       {isDirector && <MembersPanel onDone={setToast} />}
       {isDirector && <AppointmentDurationPanel onDone={setToast} />}
       {canEditSessionTypes && <SessionTypesPanel onDone={setToast} />}
+      {canManageAgenda && <HolidaysPanel onDone={setToast} />}
+      {canManageAgenda && <SiteBlocksPanel onDone={setToast} />}
       {isDirector && <ModulesPanel />}
       {toast !== null && (
         <p role="status" className="fixed bottom-4 left-1/2 z-30 w-[min(90vw,420px)] -translate-x-1/2 rounded-control bg-ink px-4 py-3 text-white">

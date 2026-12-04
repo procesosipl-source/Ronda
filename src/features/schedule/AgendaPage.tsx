@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Modal } from '../../components/Modal'
@@ -10,8 +10,10 @@ import { displayName, todayInMendoza } from '../patients/patientRules'
 import { disciplineColorClass, professionalListName, professionalName, shortTime } from '../professionals/professionalRules'
 import { listProfessionals } from '../professionals/professionalsApi'
 import { agendaViewerRoles, getAvailability, getDefaultAppointmentMinutes, getMyProfessional, type Slot } from './agendaApi'
-import { addDays, appointmentStatusLabels, formatLongDay, formatMinutes, formatShortDay, formatWeekRange, mendozaDateTime, weekDays, weekStart } from './agendaRules'
+import { addDays, appointmentStatusLabels, blockDescription, blockSpanForDay, formatLongDay, formatMinutes, formatShortDay, formatWeekRange, mendozaDateTime, rangesOverlap, weekDays, weekStart } from './agendaRules'
+import { AffectedList, AppointmentDetail, BlockForm, type AppointmentSummary } from './AppointmentActions'
 import { listAppointments, type Appointment, type SeriesResult } from './appointmentsApi'
+import { agendaManagerRoles, listBlocks, listHolidays, removeBlock, type AffectedAppointment, type AgendaBlock } from './blocksApi'
 import { NewAppointmentForm } from './NewAppointmentForm'
 
 /**
@@ -119,10 +121,21 @@ function WeekPicker({ monday, today, onChange }: { monday: string; today: string
   )
 }
 
-type Dialog = { kind: 'slot'; slot: Slot } | { kind: 'overbook' } | null
+type Dialog =
+  | { kind: 'slot'; slot: Slot }
+  | { kind: 'overbook' }
+  | { kind: 'appointment'; appointment: AppointmentSummary }
+  | { kind: 'block' }
+  | { kind: 'blockDetail'; block: AgendaBlock }
+  | null
 
-/** Lo que se muestra en un día: horarios libres y turnos dados, en orden de hora. */
-type DayItem = { kind: 'free'; time: string; slot: Slot } | { kind: 'taken'; time: string; appointment: Appointment }
+type PageNotice = { kind: 'series'; result: SeriesResult } | { kind: 'affected'; affected: AffectedAppointment[] } | { kind: 'ok'; text: string } | null
+
+/** Lo que se muestra en un día: horarios libres, turnos dados y bloqueos, en orden de hora. */
+type DayItem =
+  | { kind: 'free'; time: string; slot: Slot }
+  | { kind: 'taken'; time: string; appointment: Appointment }
+  | { kind: 'block'; time: string; block: AgendaBlock; span: { from: string; to: string; allDay: boolean } }
 
 function Week(props: {
   institutionId: string
@@ -135,46 +148,100 @@ function Week(props: {
   seesAll: boolean
 }) {
   const days = weekDays(props.monday)
+  const first = days[0] as string
+  const last = days[6] as string
+  const { current } = useInstitution()
   const queryClient = useQueryClient()
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [result, setResult] = useState<SeriesResult | null>(null)
+  const [notice, setNotice] = useState<PageNotice>(null)
+  const canManageSites = current.roles.some((role) => agendaManagerRoles.includes(role.code))
   const slots = useQuery({
     queryKey: ['availability', props.institutionId, props.professionalId, props.monday],
     placeholderData: keepPreviousData,
-    queryFn: () => getAvailability(props.institutionId, props.professionalId, days[0] as string, days[6] as string),
+    queryFn: () => getAvailability(props.institutionId, props.professionalId, first, last),
   })
   const appointments = useQuery({
     queryKey: ['appointments', props.institutionId, props.professionalId, props.monday],
     placeholderData: keepPreviousData,
-    queryFn: () => listAppointments(props.institutionId, props.professionalId, days[0] as string, days[6] as string),
+    queryFn: () => listAppointments(props.institutionId, props.professionalId, first, last),
+  })
+  const holidays = useQuery({
+    queryKey: ['holidays', props.institutionId, first, last],
+    placeholderData: keepPreviousData,
+    queryFn: () => listHolidays(props.institutionId, first, last),
+  })
+  const blocks = useQuery({
+    queryKey: ['blocks', props.institutionId, props.professionalId, props.monday],
+    placeholderData: keepPreviousData,
+    queryFn: () => listBlocks(props.institutionId, { professionalId: props.professionalId }, first, last),
   })
   const defaultMinutes = useQuery({
     queryKey: ['default-appointment-minutes', props.institutionId],
     queryFn: () => getDefaultAppointmentMinutes(props.institutionId),
   })
 
-  const booked = (r: SeriesResult) => {
-    setDialog(null)
-    setResult(r)
-    void queryClient.invalidateQueries({ queryKey: ['availability', props.institutionId, props.professionalId] })
-    void queryClient.invalidateQueries({ queryKey: ['appointments', props.institutionId, props.professionalId] })
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['availability', props.institutionId] })
+    void queryClient.invalidateQueries({ queryKey: ['availability-day', props.institutionId] })
+    void queryClient.invalidateQueries({ queryKey: ['appointments', props.institutionId] })
+    void queryClient.invalidateQueries({ queryKey: ['blocks', props.institutionId] })
     void queryClient.invalidateQueries({ queryKey: ['care-team', props.institutionId] })
     void queryClient.invalidateQueries({ queryKey: ['patient-appointments', props.institutionId] })
+  }
+  const finish = (next: PageNotice) => {
+    setDialog(null)
+    setNotice(next)
+    refresh()
   }
 
   if (slots.isError) return <Notice tone="danger">{slots.error.message}</Notice>
   if (appointments.isError) return <Notice tone="danger">{appointments.error.message}</Notice>
-  if (slots.isPending || appointments.isPending) return <p role="status" className="text-ink-3">Cargando…</p>
+  if (holidays.isError) return <Notice tone="danger">{holidays.error.message}</Notice>
+  if (blocks.isError) return <Notice tone="danger">{blocks.error.message}</Notice>
+  if (slots.isPending || appointments.isPending || holidays.isPending || blocks.isPending) return <p role="status" className="text-ink-3">Cargando…</p>
 
+  const holidayByDay = new Map(holidays.data.map((h) => [h.holiday_date, h]))
   const items = new Map<string, DayItem[]>(days.map((day) => [day, []]))
   for (const slot of slots.data) items.get(slot.slot_date)?.push({ kind: 'free', time: slot.start_time.slice(0, 5), slot })
   for (const a of appointments.data) {
     const local = mendozaDateTime(a.starts_at)
     items.get(local.date)?.push({ kind: 'taken', time: local.time, appointment: a })
   }
+  for (const block of blocks.data) {
+    for (const day of days) {
+      const span = blockSpanForDay(block.starts_at, block.ends_at, day)
+      if (span !== null) items.get(day)?.push({ kind: 'block', time: span.from, block, span })
+    }
+  }
   for (const list of items.values()) list.sort((x, y) => x.time.localeCompare(y.time))
-  const empty = slots.data.length === 0 && appointments.data.length === 0
+  const empty = [...items.values()].every((list) => list.length === 0) && holidays.data.length === 0
   const ownMinutes = props.ownMinutes ?? null
+
+  /** Por qué un turno dado ya no debería estar ahí: feriado o bloqueo cargado después. */
+  const conflictOf = (a: Appointment): string | undefined => {
+    const holiday = holidayByDay.get(mendozaDateTime(a.starts_at).date)
+    if (holiday !== undefined) return `Ese día es feriado (${holiday.name}).`
+    const block = blocks.data.find((b) => (b.professional_id !== null || b.site_id === a.site?.id) && rangesOverlap(a.starts_at, a.ends_at, b.starts_at, b.ends_at))
+    if (block === undefined) return undefined
+    return block.professional_id !== null ? `Cae en un horario bloqueado (${block.reason}).` : `La sede está cerrada (${block.reason}).`
+  }
+  const summary = (a: Appointment): AppointmentSummary => ({
+    id: a.id,
+    professionalId: a.professional_id,
+    startsAt: a.starts_at,
+    endsAt: a.ends_at,
+    status: a.status,
+    isOverbook: a.is_overbook,
+    patientId: a.patient?.id ?? null,
+    patientName: a.patient !== null ? displayName(a.patient) : 'Paciente',
+    professionalName: props.professionalName,
+    sessionTypeName: a.session_type?.name ?? '',
+    siteName: a.site?.name ?? '',
+    conflict: conflictOf(a),
+  })
+
+  const dialogTitle =
+    dialog?.kind === 'overbook' ? 'Agendar fuera de horario' : dialog?.kind === 'appointment' ? 'Turno' : dialog?.kind === 'block' ? 'Bloquear horario' : dialog?.kind === 'blockDetail' ? 'Horario bloqueado' : 'Nuevo turno'
 
   return (
     <>
@@ -183,15 +250,30 @@ function Week(props: {
           <p className="text-[0.84rem] text-ink-3">
             Turnos de {formatMinutes(ownMinutes ?? defaultMinutes.data)}
             {ownMinutes === null ? ', la duración de la clínica.' : props.seesAll ? ', la duración propia de este profesional.' : ', tu duración propia.'}{' '}
-            Tocá un horario libre para dar un turno.
+            Tocá un horario libre para dar un turno, o un turno para cancelarlo o reprogramarlo.
           </p>
         )}
-        <button type="button" onClick={() => setDialog({ kind: 'overbook' })} className={secondaryButtonClass}>
-          Agendar fuera de horario
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setDialog({ kind: 'block' })} className={secondaryButtonClass}>
+            Bloquear horario
+          </button>
+          <button type="button" onClick={() => setDialog({ kind: 'overbook' })} className={secondaryButtonClass}>
+            Agendar fuera de horario
+          </button>
+        </div>
       </div>
 
-      {result !== null && <ResultNotice result={result} onClose={() => setResult(null)} />}
+      {notice?.kind === 'series' && <ResultNotice result={notice.result} onClose={() => setNotice(null)} />}
+      {notice?.kind === 'affected' && (
+        <div className="mb-3">
+          <AffectedList affected={notice.affected} where="en el horario bloqueado" />
+        </div>
+      )}
+      {notice?.kind === 'ok' && (
+        <div className="mb-3">
+          <Notice tone="ok">{notice.text}</Notice>
+        </div>
+      )}
 
       {empty ? (
         <p className="text-ink-2">
@@ -202,22 +284,30 @@ function Week(props: {
         <div className="grid gap-3 desk:grid-cols-7">
           {days.map((day) => {
             const list = items.get(day) ?? []
+            const holiday = holidayByDay.get(day)
             const isToday = day === props.today
             return (
-              <section key={day} aria-label={formatLongDay(day)} className={`rounded-card border bg-surface shadow-card ${list.length === 0 ? 'max-desk:hidden' : ''} ${isToday ? 'border-primary' : 'border-line'}`}>
+              <section key={day} aria-label={formatLongDay(day)} className={`rounded-card border bg-surface shadow-card ${list.length === 0 && holiday === undefined ? 'max-desk:hidden' : ''} ${isToday ? 'border-primary' : 'border-line'}`}>
                 <h2 className={`border-b border-line px-3 py-2 text-[0.9rem] font-semibold ${isToday ? 'text-primary' : ''}`}>
                   {formatShortDay(day)}
                   {isToday && <span className="ml-1.5 text-[0.76rem] font-semibold">· hoy</span>}
                 </h2>
+                {holiday !== undefined && (
+                  <p className="mx-2 mt-2 rounded-control bg-sunk px-2.5 py-1.5 text-[0.8rem] text-ink-2">
+                    <span className="font-semibold text-ink">Feriado</span> · {holiday.name}
+                  </p>
+                )}
                 {list.length === 0 ? (
-                  <p className="px-3 py-3 text-[0.84rem] text-ink-3">Sin horarios</p>
+                  holiday === undefined && <p className="px-3 py-3 text-[0.84rem] text-ink-3">Sin horarios</p>
                 ) : (
                   <ul className="flex flex-col gap-1.5 p-2">
                     {list.map((item) =>
                       item.kind === 'free' ? (
                         <FreeSlot key={`f-${item.time}`} slot={item.slot} disciplineCode={props.disciplineCode} past={day < props.today} onBook={() => setDialog({ kind: 'slot', slot: item.slot })} />
+                      ) : item.kind === 'taken' ? (
+                        <TakenSlot key={item.appointment.id} appointment={item.appointment} time={item.time} conflict={conflictOf(item.appointment)} onOpen={() => setDialog({ kind: 'appointment', appointment: summary(item.appointment) })} />
                       ) : (
-                        <TakenSlot key={item.appointment.id} appointment={item.appointment} time={item.time} />
+                        <BlockSlot key={`b-${item.block.id}`} block={item.block} span={item.span} onOpen={() => setDialog({ kind: 'blockDetail', block: item.block })} />
                       ),
                     )}
                   </ul>
@@ -228,14 +318,19 @@ function Week(props: {
         </div>
       )}
 
-      <Modal title={dialog?.kind === 'overbook' ? 'Agendar fuera de horario' : 'Nuevo turno'} open={dialog !== null} onClose={() => setDialog(null)}>
-        {dialog !== null && (
+      <Modal title={dialogTitle} open={dialog !== null} onClose={() => setDialog(null)}>
+        {(dialog?.kind === 'slot' || dialog?.kind === 'overbook') && (
           <NewAppointmentForm
             professionalId={props.professionalId}
             professionalName={props.professionalName}
             slot={dialog.kind === 'slot' ? { date: dialog.slot.slot_date, time: dialog.slot.start_time, endTime: dialog.slot.end_time, siteName: dialog.slot.site_name } : null}
-            onDone={booked}
+            onDone={(result) => finish({ kind: 'series', result })}
           />
+        )}
+        {dialog?.kind === 'appointment' && <AppointmentDetail appointment={dialog.appointment} canAct onDone={(text) => finish({ kind: 'ok', text })} />}
+        {dialog?.kind === 'block' && <BlockForm professionalId={props.professionalId} who={props.professionalName} onDone={(affected) => finish({ kind: 'affected', affected })} />}
+        {dialog?.kind === 'blockDetail' && (
+          <BlockDetail block={dialog.block} canRemove={dialog.block.professional_id !== null || canManageSites} onDone={(text) => finish({ kind: 'ok', text })} />
         )}
       </Modal>
     </>
@@ -293,34 +388,65 @@ function FreeSlot({ slot, disciplineCode, past, onBook }: { slot: Slot; discipli
   )
 }
 
-/** Turno dado: fondo naranja suave con franja del estado (docs/diseno.md, tarjetas de turno). */
-function TakenSlot({ appointment: a, time }: { appointment: Appointment; time: string }) {
+/** Turno dado: fondo naranja suave con franja del estado (docs/diseno.md, tarjetas de turno). Se toca para ver el detalle. */
+function TakenSlot({ appointment: a, time, conflict, onOpen }: { appointment: Appointment; time: string; conflict: string | undefined; onOpen: () => void }) {
   const end = mendozaDateTime(a.ends_at).time
+  const patient = a.patient !== null ? displayName(a.patient) : 'Paciente'
   return (
-    <li className="flex rounded-control bg-primary-soft">
-      <span aria-hidden="true" className="w-[3px] shrink-0 rounded-l-control bg-brand" />
-      <span className="min-w-0 px-2.5 py-1.5">
-        <span className="block font-semibold tabular-nums">
-          {time} a {end}
+    <li>
+      <button type="button" onClick={onOpen} aria-label={`Turno de ${patient} a las ${time}. Ver detalle`} className="flex w-full rounded-control bg-primary-soft text-left hover:ring-1 hover:ring-primary">
+        <span aria-hidden="true" className="w-[3px] shrink-0 rounded-l-control bg-brand" />
+        <span className="min-w-0 px-2.5 py-1.5">
+          <span className="block font-semibold tabular-nums">
+            {time} a {end}
+          </span>
+          <span className="block truncate text-[0.84rem] font-semibold">{patient}</span>
+          <span className="block text-[0.76rem] text-ink-2">
+            {a.session_type?.name}
+            {a.series_id !== null && ' · se repite'}
+          </span>
+          {a.is_overbook && <span className="mt-1 mr-1 inline-block rounded-full bg-warn-soft px-2 py-0.5 text-[0.72rem] font-semibold text-warn">Sobreturno</span>}
+          {conflict !== undefined && <span className="mt-1 inline-block rounded-full bg-danger-soft px-2 py-0.5 text-[0.72rem] font-semibold text-danger">Revisar</span>}
+          <span className="sr-only"> · {appointmentStatusLabels[a.status]}</span>
         </span>
-        <span className="block truncate text-[0.84rem]">
-          {a.patient !== null ? (
-            <Link to={`/pacientes/${a.patient.id}`} className="font-semibold text-primary hover:underline">
-              {displayName(a.patient)}
-            </Link>
-          ) : (
-            'Paciente'
-          )}
-        </span>
-        <span className="block text-[0.76rem] text-ink-2">
-          {a.session_type?.name}
-          {a.series_id !== null && ' · se repite'}
-        </span>
-        {a.is_overbook && (
-          <span className="mt-1 inline-block rounded-full bg-warn-soft px-2 py-0.5 text-[0.72rem] font-semibold text-warn">Sobreturno</span>
-        )}
-        <span className="sr-only"> · {appointmentStatusLabels[a.status]}</span>
-      </span>
+      </button>
     </li>
+  )
+}
+
+/** Horario bloqueado: gris, con el motivo. Los de sede dicen qué sede está cerrada. */
+function BlockSlot({ block, span, onOpen }: { block: AgendaBlock; span: { from: string; to: string; allDay: boolean }; onOpen: () => void }) {
+  const title = block.site_id !== null ? `${block.site?.name ?? 'Sede'} cerrada` : 'Bloqueado'
+  return (
+    <li>
+      <button type="button" onClick={onOpen} className="flex w-full rounded-control bg-sunk text-left hover:ring-1 hover:ring-line">
+        <span aria-hidden="true" className="w-[3px] shrink-0 rounded-l-control bg-ink-3" />
+        <span className="min-w-0 px-2.5 py-1.5">
+          <span className="block font-semibold tabular-nums">{span.allDay ? 'Todo el día' : `${span.from} a ${span.to}`}</span>
+          <span className="block text-[0.84rem] font-semibold text-ink-2">{title}</span>
+          <span className="block truncate text-[0.76rem] text-ink-3">{block.reason}</span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
+function BlockDetail({ block, canRemove, onDone }: { block: AgendaBlock; canRemove: boolean; onDone: (message: string) => void }) {
+  const { current } = useInstitution()
+  const mutation = useMutation({ mutationFn: () => removeBlock(current.id, block.id), onSuccess: () => onDone('Listo, quitamos el bloqueo.') })
+  return (
+    <div className="flex flex-col gap-4">
+      <p>
+        <strong className="font-semibold">{block.site_id !== null ? `${block.site?.name ?? 'Sede'} cerrada` : 'Agenda bloqueada'}</strong>
+        <span className="block text-ink-2">{blockDescription(block)}</span>
+      </p>
+      {!canRemove && <p className="text-[0.84rem] text-ink-3">Los cierres de sede los quitan Dirección, Coordinación, Administración o Recepción.</p>}
+      {mutation.isError && <Notice tone="danger">{mutation.error.message}</Notice>}
+      {canRemove && (
+        <button type="button" onClick={() => mutation.mutate()} disabled={mutation.isPending} className={`${secondaryButtonClass} self-end`}>
+          {mutation.isPending ? 'Quitando…' : 'Quitar bloqueo'}
+        </button>
+      )}
+    </div>
   )
 }

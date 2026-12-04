@@ -23,19 +23,63 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "appointment": {
+            "agenda_block": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institution_id": string,"is_overbook": boolean,"overbook_reason": string | null,"patient_id": string,"professional_id": string,"series_id": string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status": string,"updated_at": string | null,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"ends_at": string,"id": string,"institution_id": string,"professional_id": string | null,"reason": string,"site_id": string | null,"starts_at": string,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institution_id": string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id": string,"professional_id": string,"series_id"?: string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"ends_at": string,"id"?: string,"institution_id": string,"professional_id"?: string | null,"reason": string,"site_id"?: string | null,"starts_at": string,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institution_id"?: string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id"?: string,"professional_id"?: string,"series_id"?: string | null,"session_type_id"?: string,"site_id"?: string,"starts_at"?: string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"ends_at"?: string,"id"?: string,"institution_id"?: string,"professional_id"?: string | null,"reason"?: string,"site_id"?: string | null,"starts_at"?: string,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "agenda_block_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agenda_block_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agenda_block_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "agenda_block_institution_id_site_id_fkey"
+      columns: ["institution_id","site_id"]
+isOneToOne: false
+      referencedRelation: "site"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"appointment": {
+                  Row: {
+                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cancelled_by_institution": boolean | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institution_id": string,"is_overbook": boolean,"overbook_reason": string | null,"patient_id": string,"professional_id": string,"rescheduled_to_id": string | null,"series_id": string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cancelled_by_institution"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institution_id": string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id": string,"professional_id": string,"rescheduled_to_id"?: string | null,"series_id"?: string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cancelled_by_institution"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institution_id"?: string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id"?: string,"professional_id"?: string,"rescheduled_to_id"?: string | null,"series_id"?: string | null,"session_type_id"?: string,"site_id"?: string,"starts_at"?: string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointment_cancelled_by_fkey"
+      columns: ["cancelled_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "appointment_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
@@ -70,6 +114,12 @@ isOneToOne: false
       columns: ["institution_id","site_id"]
 isOneToOne: false
       referencedRelation: "site"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_rescheduled_to_fkey"
+      columns: ["institution_id","rescheduled_to_id"]
+isOneToOne: false
+      referencedRelation: "appointment"
       referencedColumns: ["institution_id","id"]
     },{
       foreignKeyName: "appointment_updated_by_fkey"
@@ -209,6 +259,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "discipline_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"holiday": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"holiday_date": string,"id": string,"institution_id": string,"name": string,"note": string | null,"origin": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"holiday_date": string,"id"?: string,"institution_id": string,"name": string,"note"?: string | null,"origin": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"holiday_date"?: string,"id"?: string,"institution_id"?: string,"name"?: string,"note"?: string | null,"origin"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "holiday_institution_id_fkey"
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institution"
@@ -676,11 +746,20 @@ isOneToOne: false
             "add_care_team_member":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_professional_id": string,"p_team_role": string,"p_valid_from"?: string }; Returns: string
                            },
+"add_holiday":
+{ Args: { "p_date": string,"p_institution_id": string,"p_name": string }; Returns: Json
+                           },
 "add_schedule_template":
 { Args: { "p_end_time": string,"p_institution_id": string,"p_professional_id": string,"p_site_id": string,"p_start_time": string,"p_valid_from"?: string,"p_weekday": number }; Returns: string
                            },
+"cancel_appointment":
+{ Args: { "p_appointment_id": string,"p_by_institution": boolean,"p_institution_id": string,"p_reason": string }; Returns: boolean
+                           },
 "change_patient_status":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_to_status_id": string }; Returns: boolean
+                           },
+"create_agenda_block":
+{ Args: { "p_ends_at": string,"p_institution_id": string,"p_professional_id"?: string,"p_reason": string,"p_site_id"?: string,"p_starts_at": string }; Returns: Json
                            },
 "create_appointment":
 { Args: { "p_institution_id": string,"p_overbook_reason"?: string,"p_patient_id": string,"p_professional_id": string,"p_session_type_id": string,"p_site_id"?: string,"p_starts_at": string }; Returns: string
@@ -724,6 +803,15 @@ isOneToOne: false
 { Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
               "end_time": string,"ends_at": string,"site_id": string,"site_name": string,"slot_date": string,"start_time": string,"starts_at": string
             }[]
+                           },
+"remove_agenda_block":
+{ Args: { "p_block_id": string,"p_institution_id": string }; Returns: boolean
+                           },
+"remove_holiday":
+{ Args: { "p_holiday_id": string,"p_institution_id": string }; Returns: boolean
+                           },
+"reschedule_appointment":
+{ Args: { "p_appointment_id": string,"p_institution_id": string,"p_new_starts_at": string,"p_overbook_reason"?: string,"p_site_id"?: string }; Returns: string
                            },
 "search_patients":
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {

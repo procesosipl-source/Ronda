@@ -20,7 +20,7 @@ function toError(error: { code?: string; message: string }, fallback = connectio
 export async function listAppointments(institutionId: string, professionalId: string, from: string, to: string) {
   const { data, error } = await supabase
     .from('appointment')
-    .select('id, starts_at, ends_at, status, is_overbook, overbook_reason, series_id, patient:patient(id, first_name, last_name, chosen_name), session_type:session_type(name), site:site(name)')
+    .select('id, professional_id, starts_at, ends_at, status, is_overbook, overbook_reason, series_id, patient:patient(id, first_name, last_name, chosen_name), session_type:session_type(name), site:site(id, name)')
     .eq('institution_id', institutionId)
     .eq('professional_id', professionalId)
     .gte('starts_at', mendozaInstant(from, '00:00'))
@@ -42,7 +42,7 @@ function addOneDay(isoDate: string): string {
 export async function listPatientUpcoming(institutionId: string, patientId: string) {
   const { data, error } = await supabase
     .from('appointment')
-    .select('id, starts_at, status, is_overbook, series_id, professional:professional(first_name, last_name), session_type:session_type(name), site:site(name)')
+    .select('id, professional_id, starts_at, ends_at, status, is_overbook, series_id, patient:patient(id, first_name, last_name, chosen_name), professional:professional(first_name, last_name, user_id), session_type:session_type(name), site:site(id, name)')
     .eq('institution_id', institutionId)
     .eq('patient_id', patientId)
     .gte('starts_at', new Date().toISOString())
@@ -52,6 +52,7 @@ export async function listPatientUpcoming(institutionId: string, patientId: stri
   if (error !== null) throw new AppointmentError('No pudimos cargar los turnos. Revisá tu conexión y volvé a intentar.')
   return data
 }
+export type PatientAppointment = Awaited<ReturnType<typeof listPatientUpcoming>>[number]
 
 export interface NewAppointment {
   patientId: string
@@ -139,4 +140,38 @@ export async function deactivateSessionType(institutionId: string, sessionTypeId
     .eq('institution_id', institutionId)
     .eq('id', sessionTypeId)
   if (error !== null) throw toError(error, 'No pudimos guardar el cambio. Revisá tu conexión y volvé a intentar.')
+}
+
+// ---------------------------------------------------------------------------
+// Cancelar y reprogramar (flujo 06). La base valida el estado, el motivo y los permisos.
+// ---------------------------------------------------------------------------
+
+/** Cancela el turno. `byInstitution`: lo decidió la clínica (true) o lo pidió el paciente (false). */
+export async function cancelAppointment(institutionId: string, appointmentId: string, reason: string, byInstitution: boolean) {
+  const { data, error } = await supabase.rpc('cancel_appointment', {
+    p_institution_id: institutionId,
+    p_appointment_id: appointmentId,
+    p_reason: reason.trim(),
+    p_by_institution: byInstitution,
+  })
+  if (error !== null) throw toError(error, 'No pudimos cancelar el turno. Revisá tu conexión y volvé a intentar.')
+  if (!data) throw new AppointmentError('No tenés permiso para cancelar turnos en esta agenda.')
+}
+
+/** Pasa el turno a otro día u hora. El original queda Reprogramado; el nuevo, Programado. */
+export async function rescheduleAppointment(
+  institutionId: string,
+  appointmentId: string,
+  v: { date: string; time: string; siteId: string | null; overbookReason: string },
+) {
+  const reason = v.overbookReason.trim()
+  const { data, error } = await supabase.rpc('reschedule_appointment', {
+    p_institution_id: institutionId,
+    p_appointment_id: appointmentId,
+    p_new_starts_at: mendozaInstant(v.date, v.time),
+    p_site_id: v.siteId ?? undefined,
+    p_overbook_reason: reason === '' ? undefined : reason,
+  })
+  if (error !== null) throw toError(error, 'No pudimos reprogramar el turno. Revisá tu conexión y volvé a intentar.')
+  if (data === null) throw new AppointmentError('No tenés permiso para reprogramar turnos en esta agenda.')
 }

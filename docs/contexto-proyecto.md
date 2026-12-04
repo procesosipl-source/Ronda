@@ -337,12 +337,14 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 - **Semana 10 (04/12/2026):** duración de los turnos de la clínica (45 minutos) con duración propia opcional por profesional; disponibilidad calculada en la base y agenda semanal ([ADR 0008](decisiones/0008-duracion-de-turnos-y-disponibilidad.md)).
 
 - **Semana 11 (04/12/2026):** tipos de sesión por institución, turnos y turnos recurrentes sin superposiciones, sobreturno marcado; dar un turno suma al profesional al equipo tratante ([ADR 0009](decisiones/0009-turnos-y-turnos-recurrentes.md)).
+- **Semana 12 (04/12/2026):** cancelar con motivo y reprogramar vinculando el turno nuevo; la base controla los saltos de estado. Feriados nacionales precargados y propios de cada institución, bloqueos de profesional y cierres de sede, que devuelven los turnos afectados sin tocarlos ([ADR 0010](decisiones/0010-bloqueos-feriados-cancelar-y-reprogramar.md)).
 
-**Para arrancar la semana 12** (bloqueos, feriados, cancelar y reprogramar)
+**Para arrancar la semana 13** (panel del día de recepción)
 
-1. Revisar los flujos 06 (ausente, cancelación y reprogramación) y 07 (bloqueos y feriados).
-2. Decidir el catálogo de motivos de cancelación y quién carga los feriados.
-3. Al bloquear, listar los turnos afectados sin borrarlos: alguien decide qué hacer con cada uno.
+1. Revisar el flujo 05 (el día del turno) y la pantalla diseñada en `docs/pantallas/`.
+2. Confirmar, marcar llegada, hacer pasar y finalizar usan los saltos de estado que ya controla la base (ADR 0010): hacen falta funciones del servidor para cada uno, auditadas.
+3. Aplicar en `ronda-dev` las migraciones de las semanas 9 a 12 y probar la agenda en el celular.
+4. Cuando salga el decreto de feriados 2027, revisar los trasladables y el 20 de noviembre.
 
 **Quedó para más adelante**
 

@@ -19,6 +19,9 @@ insert into public.institution (id, name) values
   ('11111111-1111-1111-1111-111111111111', 'Institución A'),
   ('22222222-2222-2222-2222-222222222222', 'Institución B');
 
+-- Sin los feriados precargados: las fechas de estos tests son relativas y no deben caer en uno (los feriados se prueban en 011).
+update public.holiday set deleted_at = now();
+
 insert into public.site (id, institution_id, name) values
   ('51000000-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Sede A1');
 

@@ -62,13 +62,15 @@ flowchart TD
 
 ## Quién puede qué
 
-| Acción | Dirección | Administración / Recepción | Profesional |
+| Acción | Dirección | Coordinación / Administración / Recepción | Profesional |
 |---|---|---|---|
-| Bloquear su propia agenda | — | — | Sí |
+| Bloquear su propia agenda (un rato de un día) | — | — | Sí |
 | Bloquear la agenda de otro | Sí | Sí | No |
 | Cargar licencias | Sí | Sí | No |
 | Bloquear consultorio o sede | Sí | Sí | No |
 | Editar el calendario de feriados | Sí | Sí | No |
+
+Los feriados nacionales vienen precargados (sin días no laborables ni puentes); cada institución suma los suyos y quita los días que atiende. Las licencias se cargan como un bloqueo de varios días ([ADR 0010](../decisiones/0010-bloqueos-feriados-cancelar-y-reprogramar.md)).
 
 ## Auditoría
 

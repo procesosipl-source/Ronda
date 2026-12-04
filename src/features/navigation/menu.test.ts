@@ -25,8 +25,8 @@ describe('visibleSections', () => {
     ])
   })
 
-  it('Recepción no ve Auditoría ni lo clínico', () => {
-    expect(labels(['reception'])).toEqual(['Inicio', 'Panel de turnos', 'Agenda', 'Pacientes', 'Profesionales', 'Ayuda'])
+  it('Recepción no ve Auditoría ni lo clínico; ve Configuración por los feriados y cierres de sede', () => {
+    expect(labels(['reception'])).toEqual(['Inicio', 'Panel de turnos', 'Agenda', 'Pacientes', 'Profesionales', 'Configuración', 'Ayuda'])
   })
 
   it('Enfermería ve internación y medicación, pero no la agenda', () => {
@@ -42,6 +42,7 @@ describe('visibleSections', () => {
       'Profesionales',
       'Internación',
       'Medicación',
+      'Configuración',
       'Ayuda',
     ])
   })

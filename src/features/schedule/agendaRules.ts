@@ -116,3 +116,61 @@ export const repeatOptions = [
   { value: '1', label: 'Cada semana' },
   { value: '2', label: 'Cada 2 semanas' },
 ] as const
+
+// ---------------------------------------------------------------------------
+// Bloqueos (semana 12)
+// ---------------------------------------------------------------------------
+
+/** ¿Se pisan dos rangos de instantes? El fin no cuenta: un turno que termina a las 10 no choca con uno que empieza a las 10. */
+export function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
+  return Date.parse(aStart) < Date.parse(bEnd) && Date.parse(bStart) < Date.parse(aEnd)
+}
+
+/**
+ * Parte de un bloqueo que cae en un día de Mendoza: de qué hora a qué hora, o el día entero.
+ * Devuelve null si ese día no está bloqueado.
+ */
+export function blockSpanForDay(startsAt: string, endsAt: string, day: string): { from: string; to: string; allDay: boolean } | null {
+  if (!rangesOverlap(startsAt, endsAt, mendozaInstant(day, '00:00'), mendozaInstant(addDays(day, 1), '00:00'))) return null
+  const start = mendozaDateTime(startsAt)
+  const end = mendozaDateTime(endsAt)
+  const from = start.date < day ? '00:00' : start.time
+  const to = end.date > day ? '24:00' : end.time
+  return { from, to, allDay: from === '00:00' && to === '24:00' }
+}
+
+/** "Lunes 4 de enero, de 11:00 a 13:00" · "Lunes 4 de enero, todo el día" · "Del lunes 4 de enero al viernes 8 de enero". */
+export function formatBlockRange(startsAt: string, endsAt: string): string {
+  const start = mendozaDateTime(startsAt)
+  const end = mendozaDateTime(endsAt)
+  const wholeDays = start.time === '00:00' && end.time === '00:00'
+  const lastDay = wholeDays ? addDays(end.date, -1) : end.date
+  if (start.date === lastDay) return `${formatLongDay(start.date)}, ${wholeDays ? 'todo el día' : `de ${start.time} a ${end.time}`}`
+  if (wholeDays) return `Del ${formatLongDay(start.date).toLowerCase()} al ${formatLongDay(lastDay).toLowerCase()}`
+  return `Del ${formatLongDay(start.date).toLowerCase()} a las ${start.time} al ${formatLongDay(end.date).toLowerCase()} a las ${end.time}`
+}
+
+/** Rango del bloqueo en hora de Mendoza. Todo el día: de las 0 del primer día a las 0 del día siguiente al último. */
+export interface BlockRange {
+  allDay: boolean
+  fromDate: string
+  fromTime: string
+  toDate: string
+  toTime: string
+}
+
+export function blockInstants(r: BlockRange): { startsAt: string; endsAt: string } {
+  return r.allDay
+    ? { startsAt: mendozaInstant(r.fromDate, '00:00'), endsAt: mendozaInstant(addDays(r.toDate, 1), '00:00') }
+    : { startsAt: mendozaInstant(r.fromDate, r.fromTime), endsAt: mendozaInstant(r.toDate, r.toTime) }
+}
+
+/** Solo los turnos Programados o Confirmados se cancelan o reprograman (flujo 06). */
+export function canChange(status: string): boolean {
+  return status === 'scheduled' || status === 'confirmed'
+}
+
+/** "Reunión de equipo · Lunes 4 de enero, de 11:00 a 13:00". */
+export function blockDescription(block: { reason: string; starts_at: string; ends_at: string }): string {
+  return `${block.reason} · ${formatBlockRange(block.starts_at, block.ends_at)}`
+}

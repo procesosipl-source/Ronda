@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { mendozaDateTime, mendozaInstant } from './agendaRules'
-import { defaultSeriesEnd, newAppointmentSchema } from './appointmentForms'
+import { blockInstants, blockSpanForDay, formatBlockRange, mendozaDateTime, mendozaInstant, rangesOverlap } from './agendaRules'
+import { blockSchema, cancelSchema, defaultSeriesEnd, newAppointmentSchema } from './appointmentForms'
 
 const ok = {
   patientId: 'p1',
@@ -53,5 +53,50 @@ describe('nuevo turno', () => {
 
   it('sugiere tres meses para una serie', () => {
     expect(defaultSeriesEnd('2027-01-11')).toBe('2027-04-05')
+  })
+})
+
+describe('bloqueos', () => {
+  const at = (date: string, time: string) => mendozaInstant(date, time)
+
+  it('un turno que termina cuando empieza el bloqueo no queda adentro', () => {
+    expect(rangesOverlap(at('2027-01-11', '09:00'), at('2027-01-11', '09:45'), at('2027-01-11', '09:45'), at('2027-01-11', '11:00'))).toBe(false)
+    expect(rangesOverlap(at('2027-01-11', '09:00'), at('2027-01-11', '09:45'), at('2027-01-11', '09:30'), at('2027-01-11', '11:00'))).toBe(true)
+  })
+
+  it('muestra qué parte de cada día está bloqueada', () => {
+    const start = at('2027-01-11', '15:00')
+    const end = at('2027-01-13', '10:00')
+    expect(blockSpanForDay(start, end, '2027-01-10')).toBeNull()
+    expect(blockSpanForDay(start, end, '2027-01-11')).toEqual({ from: '15:00', to: '24:00', allDay: false })
+    expect(blockSpanForDay(start, end, '2027-01-12')).toEqual({ from: '00:00', to: '24:00', allDay: true })
+    expect(blockSpanForDay(start, end, '2027-01-13')).toEqual({ from: '00:00', to: '10:00', allDay: false })
+    expect(blockSpanForDay(start, end, '2027-01-14')).toBeNull()
+  })
+
+  it('arma los rangos de días enteros y de horas', () => {
+    expect(blockInstants({ allDay: true, fromDate: '2027-01-11', fromTime: '', toDate: '2027-01-15', toTime: '' })).toEqual({
+      startsAt: '2027-01-11T00:00:00-03:00',
+      endsAt: '2027-01-16T00:00:00-03:00',
+    })
+    expect(formatBlockRange('2027-01-11T00:00:00-03:00', '2027-01-16T00:00:00-03:00')).toBe('Del lunes 11 de enero al viernes 15 de enero')
+    expect(formatBlockRange('2027-01-11T00:00:00-03:00', '2027-01-12T00:00:00-03:00')).toBe('Lunes 11 de enero, todo el día')
+    expect(formatBlockRange(at('2027-01-13', '11:00'), at('2027-01-13', '13:00'))).toBe('Miércoles 13 de enero, de 11:00 a 13:00')
+  })
+
+  it('pide motivo y un fin posterior al inicio', () => {
+    const schema = blockSchema('2027-01-04', false)
+    const base = { siteId: '', allDay: false, fromDate: '2027-01-11', fromTime: '11:00', toDate: '2027-01-11', toTime: '13:00', reason: 'Reunión' }
+    expect(schema.safeParse(base).success).toBe(true)
+    expect(schema.safeParse({ ...base, toTime: '10:00' }).success).toBe(false)
+    expect(schema.safeParse({ ...base, reason: '  ' }).success).toBe(false)
+    expect(schema.safeParse({ ...base, allDay: true, fromTime: '', toTime: '' }).success).toBe(true)
+    expect(blockSchema('2027-01-04', true).safeParse(base).success).toBe(false)
+  })
+
+  it('cancelar pide motivo y quién cancela', () => {
+    expect(cancelSchema.safeParse({ reason: 'Viaja', by: 'patient' }).success).toBe(true)
+    expect(cancelSchema.safeParse({ reason: ' ', by: 'patient' }).success).toBe(false)
+    expect(cancelSchema.safeParse({ reason: 'Viaja', by: '' }).success).toBe(false)
   })
 })

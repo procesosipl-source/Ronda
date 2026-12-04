@@ -37,14 +37,14 @@ Que el ausente consuma o no la autorización **varía entre obras sociales**, as
 
 ## Quién marca qué
 
-| Acción | Dirección | Administración / Recepción | Profesional |
+| Acción | Dirección | Coordinación / Administración / Recepción | Profesional |
 |---|---|---|---|
 | Cancelar | Sí | Sí | Sus turnos |
 | Marcar ausente | Sí | Sí | Sus turnos |
 | Reprogramar | Sí | Sí | Sus turnos |
 | Cancelar por la institución | Sí | Sí | Sus turnos |
 
-Toda cancelación pide **motivo**. Es lo que después permite distinguir "el paciente abandonó" de "la clínica no pudo atender".
+Toda cancelación pide **motivo** (texto libre) y si la pidió el paciente o la decidió la institución. Es lo que después permite distinguir "el paciente abandonó" de "la clínica no pudo atender". Solo se cancelan o reprograman turnos Programados o Confirmados ([ADR 0010](../decisiones/0010-bloqueos-feriados-cancelar-y-reprogramar.md)).
 
 ## Ausente automático
 

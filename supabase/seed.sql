@@ -229,3 +229,22 @@ cross join (select date_trunc('week', (now() at time zone 'America/Argentina/Men
 join public.site si on si.institution_id = p.institution_id and si.name = 'Sede Centro'
 join public.session_type st on st.institution_id = p.institution_id and st.name = 'Admisión'
 where p.document_number = '38.222.302';
+
+-- ---------------------------------------------------------------------------
+-- Bloqueos y cancelaciones (semana 12), también relativos a la semana que viene.
+-- Laura Funes tiene reunión de equipo el miércoles de 11 a 13; el turno de Martina de la
+-- segunda semana está cancelado a pedido de ella.
+-- ---------------------------------------------------------------------------
+insert into public.agenda_block (institution_id, professional_id, starts_at, ends_at, reason)
+select pr.institution_id, pr.id,
+       ((base.monday + 2) + time '11:00') at time zone 'America/Argentina/Mendoza',
+       ((base.monday + 2) + time '13:00') at time zone 'America/Argentina/Mendoza',
+       'Reunión de equipo'
+from public.professional pr
+cross join (select date_trunc('week', (now() at time zone 'America/Argentina/Mendoza') + interval '7 days')::date as monday) base
+where pr.id = 'c0000000-0000-0000-0000-000000000001';
+
+update public.appointment
+   set status = 'cancelled', cancelled_at = now(), cancel_reason = 'Viaja por trabajo', cancelled_by_institution = false
+ where series_id is not null
+   and starts_at = (select min(starts_at) + interval '7 days' from public.appointment where series_id is not null);
