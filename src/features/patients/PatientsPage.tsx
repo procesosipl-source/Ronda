@@ -11,6 +11,8 @@ export function PatientsPage() {
   const { current } = useInstitution()
   const roles = current.roles.map((role) => role.code)
   const canRead = roles.some((role) => patientReaderRoles.includes(role))
+  // Profesional ve solo a los pacientes de sus equipos tratantes: lo filtra la base (RLS).
+  const onlyOwn = !canRead && roles.includes('professional')
   const canCreate = roles.some((role) => patientCreatorRoles.includes(role))
 
   return (
@@ -23,18 +25,18 @@ export function PatientsPage() {
           </Link>
         )}
       </div>
-      {canRead ? (
-        <PatientList />
+      {canRead || onlyOwn ? (
+        <PatientList onlyOwn={onlyOwn} />
       ) : (
         <p className="mt-4 max-w-[560px] text-ink-2">
-          Vas a ver a tus pacientes cuando te sumen a su equipo tratante. Si tenés que ver a alguien ahora, pedíselo a Coordinación.
+          Acá vas a ver la lista de pacientes cuando tu rol lo permita. Si tenés que ver a alguien, pedíselo a Coordinación.
         </p>
       )}
     </section>
   )
 }
 
-function PatientList() {
+function PatientList({ onlyOwn }: { onlyOwn: boolean }) {
   const { current } = useInstitution()
   const [text, setText] = useState('')
   const query = useDebounced(text.trim(), 300)
@@ -60,6 +62,7 @@ function PatientList() {
         autoComplete="off"
         className="mt-4 h-11 w-full max-w-[560px] rounded-control border border-line bg-surface px-3 text-ink"
       />
+      {onlyOwn && <p className="mt-2 text-[0.84rem] text-ink-3">Ves a los pacientes de los equipos tratantes que integrás.</p>}
 
       <div className="mt-4 rounded-card border border-line bg-surface shadow-card">
         {results.isError ? (
@@ -72,7 +75,9 @@ function PatientList() {
           </p>
         ) : results.data.length === 0 ? (
           <p className="p-4 text-ink-2">
-            {query === '' ? 'Todavía no hay pacientes. Tocá "Nuevo paciente" para cargar el primero.' : `No encontramos a nadie con "${query}". Revisá cómo está escrito o buscá por documento.`}
+            {query === '' && onlyOwn
+              ? 'Todavía no integrás ningún equipo tratante. Cuando Coordinación te sume al equipo de un paciente, aparece acá.'
+              : query === '' ? 'Todavía no hay pacientes. Tocá "Nuevo paciente" para cargar el primero.' : `No encontramos a nadie con "${query}". Revisá cómo está escrito o buscá por documento.`}
           </p>
         ) : (
           <ul>

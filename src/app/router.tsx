@@ -9,6 +9,8 @@ import { NewPatientPage } from '../features/patients/NewPatientPage'
 import { PatientPage } from '../features/patients/PatientPage'
 import { PatientsPage } from '../features/patients/PatientsPage'
 import { PayersPage } from '../features/payers/PayersPage'
+import { ProfessionalPage } from '../features/professionals/ProfessionalPage'
+import { ProfessionalsPage } from '../features/professionals/ProfessionalsPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
@@ -30,6 +32,8 @@ export const router = createBrowserRouter([
       { path: 'pacientes', element: <PatientsPage /> },
       { path: 'pacientes/nuevo', element: <NewPatientPage /> },
       { path: 'pacientes/:patientId', element: <PatientPage /> },
+      { path: 'profesionales', element: <ProfessionalsPage /> },
+      { path: 'profesionales/:professionalId', element: <ProfessionalPage /> },
       { path: 'obras-sociales', element: <PayersPage /> },
       { path: 'auditoria', element: <AuditPage /> },
       { path: 'configuracion', element: <SettingsPage /> },

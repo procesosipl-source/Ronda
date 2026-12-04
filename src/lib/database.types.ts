@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "audit_action": {
                   Row: {
@@ -48,6 +66,64 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"care_team_member": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"end_reason": string | null,"ended_at": string | null,"ended_by": string | null,"id": string,"institution_id": string,"patient_id": string,"professional_id": string,"team_role": string,"valid_from": string,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id": string,"patient_id": string,"professional_id": string,"team_role": string,"valid_from": string,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id"?: string,"patient_id"?: string,"professional_id"?: string,"team_role"?: string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_team_member_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "care_team_member_ended_by_fkey"
+      columns: ["ended_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "care_team_member_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "care_team_member_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"discipline": {
+                  Row: {
+                    "code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discipline_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
       referencedColumns: ["id"]
     }
                   ]
@@ -345,6 +421,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"professional": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"discipline_id": string,"email": string | null,"first_name": string,"id": string,"institution_id": string,"last_name": string,"license_kind": string | null,"license_number": string | null,"license_province": string | null,"phone": string | null,"updated_at": string | null,"updated_by": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"discipline_id": string,"email"?: string | null,"first_name": string,"id"?: string,"institution_id": string,"last_name": string,"license_kind"?: string | null,"license_number"?: string | null,"license_province"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"discipline_id"?: string,"email"?: string | null,"first_name"?: string,"id"?: string,"institution_id"?: string,"last_name"?: string,"license_kind"?: string | null,"license_number"?: string | null,"license_province"?: string | null,"phone"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "professional_institution_id_discipline_id_fkey"
+      columns: ["institution_id","discipline_id"]
+isOneToOne: false
+      referencedRelation: "discipline"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "professional_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "professional_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"role": {
                   Row: {
                     "code": string,"id": string,"name": string,"sort_order": number
@@ -358,6 +466,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"schedule_template": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"end_time": string,"ended_at": string | null,"ended_by": string | null,"id": string,"institution_id": string,"professional_id": string,"site_id": string,"start_time": string,"valid_from": string,"valid_to": string | null,"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"end_time": string,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id": string,"professional_id": string,"site_id": string,"start_time": string,"valid_from": string,"valid_to"?: string | null,"weekday": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"end_time"?: string,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id"?: string,"professional_id"?: string,"site_id"?: string,"start_time"?: string,"valid_from"?: string,"valid_to"?: string | null,"weekday"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "schedule_template_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "schedule_template_ended_by_fkey"
+      columns: ["ended_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "schedule_template_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "schedule_template_institution_id_site_id_fkey"
+      columns: ["institution_id","site_id"]
+isOneToOne: false
+      referencedRelation: "site"
+      referencedColumns: ["institution_id","id"]
+    }
                   ]
                 },"site": {
                   Row: {
@@ -399,7 +545,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "change_patient_status":
+            "add_care_team_member":
+{ Args: { "p_institution_id": string,"p_patient_id": string,"p_professional_id": string,"p_team_role": string,"p_valid_from"?: string }; Returns: string
+                           },
+"add_schedule_template":
+{ Args: { "p_end_time": string,"p_institution_id": string,"p_professional_id": string,"p_site_id": string,"p_start_time": string,"p_valid_from"?: string,"p_weekday": number }; Returns: string
+                           },
+"change_patient_status":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_to_status_id": string }; Returns: boolean
                            },
 "create_patient":
@@ -407,6 +559,12 @@ isOneToOne: false
                            },
 "deactivate_member":
 { Args: { "p_institution_id": string,"p_reason": string,"p_user_id": string }; Returns: boolean
+                           },
+"end_care_team_member":
+{ Args: { "p_institution_id": string,"p_member_id": string,"p_reason"?: string }; Returns: boolean
+                           },
+"end_schedule_template":
+{ Args: { "p_institution_id": string,"p_template_id": string,"p_valid_to"?: string }; Returns: boolean
                            },
 "enter_institution":
 { Args: { "p_institution_id": string }; Returns: boolean
@@ -416,6 +574,9 @@ isOneToOne: false
                            },
 "leave_institution":
 { Args: { "p_institution_id": string }; Returns: undefined
+                           },
+"link_professional_user":
+{ Args: { "p_institution_id": string,"p_professional_id": string,"p_user_id": string }; Returns: boolean
                            },
 "list_members":
 { Args: { "p_institution_id": string }; Returns: {
@@ -555,7 +716,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             
           }

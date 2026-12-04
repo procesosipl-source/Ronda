@@ -139,3 +139,48 @@ from (values
 ) as c(document_number, payer_name, member_number)
 join public.patient p on p.document_number = c.document_number
 join public.payer py on py.institution_id = p.institution_id and py.name = c.payer_name;
+
+-- ---------------------------------------------------------------------------
+-- Profesionales (semana 9). Nombres y matrículas inventados (regla 8).
+-- Las disciplinas por defecto las crea la base sola.
+--   · Laura Funes y Carla Montaña tienen usuario; Andrés Molina no (lo cargan por él, flujo 21).
+--   · Carla Montaña atiende en las dos instituciones: una ficha en cada una.
+-- ---------------------------------------------------------------------------
+insert into public.professional (id, institution_id, first_name, last_name, discipline_id, license_kind, license_province, license_number, phone, user_id)
+select p.id, p.institution_id, p.first_name, p.last_name, d.id, p.license_kind, p.license_province, p.license_number, p.phone, p.user_id
+from (values
+  ('c0000000-0000-0000-0000-000000000001'::uuid, 'a0000000-0000-0000-0000-00000000000a'::uuid, 'Laura',  'Funes',   'psychology',  'provincial', 'AR-M', '1234',  '261 555-0301', '10000000-0000-0000-0000-000000000005'::uuid),
+  ('c0000000-0000-0000-0000-000000000002'::uuid, 'a0000000-0000-0000-0000-00000000000a'::uuid, 'Carla',  'Montaña', 'psychiatry',  'national',   null,   '98765', '261 555-0302', '30000000-0000-0000-0000-000000000001'::uuid),
+  ('c0000000-0000-0000-0000-000000000003'::uuid, 'a0000000-0000-0000-0000-00000000000a'::uuid, 'Andrés', 'Molina',  'social_work', 'provincial', 'AR-M', '5678',  null,           null),
+  ('c0000000-0000-0000-0000-000000000004'::uuid, 'b0000000-0000-0000-0000-00000000000b'::uuid, 'Carla',  'Montaña', 'psychiatry',  'national',   null,   '98765', '261 555-0302', '30000000-0000-0000-0000-000000000001'::uuid)
+) as p(id, institution_id, first_name, last_name, discipline_code, license_kind, license_province, license_number, phone, user_id)
+join public.discipline d on d.institution_id = p.institution_id and d.code = p.discipline_code;
+
+-- Horarios de atención (1 = lunes … 7 = domingo).
+insert into public.schedule_template (institution_id, professional_id, site_id, weekday, start_time, end_time, valid_from)
+select pr.institution_id, pr.id, s.id, h.weekday, h.start_time, h.end_time, date '2026-11-01'
+from (values
+  ('c0000000-0000-0000-0000-000000000001'::uuid, 'Sede Centro',     1::smallint, time '09:00', time '13:00'),
+  ('c0000000-0000-0000-0000-000000000001'::uuid, 'Sede Centro',     3::smallint, time '09:00', time '13:00'),
+  ('c0000000-0000-0000-0000-000000000001'::uuid, 'Sede Chacras',    5::smallint, time '14:00', time '18:00'),
+  ('c0000000-0000-0000-0000-000000000002'::uuid, 'Sede Centro',     2::smallint, time '15:00', time '19:00'),
+  ('c0000000-0000-0000-0000-000000000002'::uuid, 'Sede Centro',     4::smallint, time '15:00', time '19:00'),
+  ('c0000000-0000-0000-0000-000000000003'::uuid, 'Sede Chacras',    2::smallint, time '08:30', time '12:30'),
+  ('c0000000-0000-0000-0000-000000000004'::uuid, 'Sede Godoy Cruz', 1::smallint, time '15:00', time '19:00')
+) as h(professional_id, site_name, weekday, start_time, end_time)
+join public.professional pr on pr.id = h.professional_id
+join public.site s on s.institution_id = pr.institution_id and s.name = h.site_name;
+
+-- Equipos tratantes. Laura Funes ve a Martina y a Joaquín; Carla Montaña, a Martina y a Rosa.
+insert into public.care_team_member (institution_id, patient_id, professional_id, team_role, valid_from)
+select p.institution_id, p.id, t.professional_id, t.team_role, date '2026-11-15'
+from (values
+  ('40.111.201', 'c0000000-0000-0000-0000-000000000001'::uuid, 'lead'),
+  ('40.111.201', 'c0000000-0000-0000-0000-000000000002'::uuid, 'treating'),
+  ('40.111.201', 'c0000000-0000-0000-0000-000000000003'::uuid, 'consultant'),
+  ('38.222.302', 'c0000000-0000-0000-0000-000000000001'::uuid, 'lead'),
+  ('12.444.504', 'c0000000-0000-0000-0000-000000000002'::uuid, 'lead'),
+  ('41.666.706', 'c0000000-0000-0000-0000-000000000004'::uuid, 'lead')
+) as t(document_number, professional_id, team_role)
+join public.professional pr on pr.id = t.professional_id
+join public.patient p on p.institution_id = pr.institution_id and p.document_number = t.document_number;

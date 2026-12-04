@@ -60,10 +60,12 @@ Enfermería es la excepción: ve a los **internados**, integre o no el equipo, p
 
 ## Quién puede qué
 
-| Acción | Dirección | Administración | Profesional | Enfermería |
-|---|---|---|---|---|
-| Ver el equipo | Sí | Sí | Sí, si lo integra | Sí, de internados |
-| Agregar o quitar integrantes | Sí | Sí | No | No |
+| Acción | Dirección | Coordinación | Administración | Profesional | Enfermería |
+|---|---|---|---|---|---|
+| Ver el equipo | Sí | Sí | Sí | Sí, si lo integra | Sí, de internados |
+| Agregar o quitar integrantes | Sí | Sí | Sí | No | No |
+
+Coordinación se sumó el 04/12/2026 ([ADR 0007](../decisiones/0007-profesionales-horarios-y-equipo-tratante.md)). Hay un solo **Profesional a cargo** vigente por paciente.
 
 Un profesional no se agrega a sí mismo a un equipo: sería darse acceso a una historia clínica.
 

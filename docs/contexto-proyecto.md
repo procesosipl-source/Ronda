@@ -332,11 +332,13 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 8 (30/11/2026):** obras sociales por institución y cobertura del paciente con historial; el alta pide la obra social y, si corresponde, el número de afiliado.
 
-**Para arrancar la semana 9** (profesionales y equipo tratante)
+- **Semana 9 (04/12/2026):** profesionales con disciplina y matrícula, horarios con vigencia y sin superposiciones, equipo tratante auditado; Profesional ya ve a los pacientes de sus equipos ([ADR 0007](decisiones/0007-profesionales-horarios-y-equipo-tratante.md)). Con esto se cierra la Fase B (Hito 1).
 
-1. Revisar el flujo 03 (equipo tratante) y la diferencia entre usuario y profesional del flujo 21.
-2. Decidir las disciplinas (catálogo) y qué datos de matrícula hacen falta.
-3. Con el equipo tratante, abrir a Profesional la vista de sus pacientes (decidido en la semana 6).
+**Para arrancar la semana 10** (disponibilidad calculada)
+
+1. Revisar los flujos 04 (agendar un turno) y 07 (bloqueos y feriados).
+2. Decidir la duración de los turnos: por institución, por disciplina o por profesional (regla 11: va en configuración).
+3. Calcular la disponibilidad desde `schedule_template` en la base, sin generar turnos de antemano.
 
 **Quedó para más adelante**
 
