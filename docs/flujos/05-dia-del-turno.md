@@ -73,12 +73,16 @@ Un turno atendido no vuelve atrás: si hubo un error, se corrige con un turno nu
 
 ## Quién puede qué
 
-| Acción | Dirección | Administración / Recepción | Profesional | Enfermería |
+| Acción | Dirección | Coordinación / Administración / Recepción | Profesional | Enfermería |
 |---|---|---|---|---|
 | Agendar, cancelar, reprogramar | Sí | Sí | Solo sus turnos | No |
+| Confirmar | Sí | Sí | Sí, los suyos | No |
 | Marcar llegada | Sí | Sí | No | No |
 | Hacer pasar / finalizar | Sí | Sí | Sí, los suyos | No |
 | Marcar ausente | Sí | Sí | Sí, los suyos | No |
+| Deshacer el último paso (hoy, con motivo) | Sí | Sí | Sí, los suyos, salvo la llegada | No |
+
+El último paso se puede deshacer el mismo día, con motivo, y queda auditado. Atendido no se deshace ([ADR 0011](../decisiones/0011-el-dia-del-turno.md)).
 
 ## Auditoría
 

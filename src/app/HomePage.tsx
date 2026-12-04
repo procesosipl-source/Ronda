@@ -1,12 +1,15 @@
-import { useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { Notice } from '../components/Notice'
 import { useInstitution } from '../features/institutions/institutionContext'
+import { startsOnDayPanel } from '../features/navigation/menu'
 
-/** Inicio provisorio. "Hoy" (el panel del día) llega con la agenda. */
+/** Inicio provisorio. Recepción y Administración empiezan en el Panel de turnos. */
 export function HomePage() {
   const { current } = useInstitution()
   const location = useLocation()
   const notice = readNotice(location.state)
+
+  if (startsOnDayPanel(current.roles.map((role) => role.code))) return <Navigate to="/panel" replace state={location.state} />
 
   return (
     <section className="max-w-[640px]">

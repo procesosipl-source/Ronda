@@ -63,14 +63,14 @@ isOneToOne: false
                   ]
                 },"appointment": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cancelled_by_institution": boolean | null,"created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institution_id": string,"is_overbook": boolean,"overbook_reason": string | null,"patient_id": string,"professional_id": string,"rescheduled_to_id": string | null,"series_id": string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status": string,"updated_at": string | null,"updated_by": string | null
+                    "arrived_at": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cancelled_by_institution": boolean | null,"confirmed_at": string | null,"confirmed_via": string | null,"created_at": string,"created_by": string | null,"ends_at": string,"finished_at": string | null,"id": string,"institution_id": string,"is_overbook": boolean,"no_show_at": string | null,"overbook_reason": string | null,"patient_id": string,"professional_id": string,"rescheduled_to_id": string | null,"series_id": string | null,"session_type_id": string,"site_id": string,"started_at": string | null,"starts_at": string,"status": string,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cancelled_by_institution"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institution_id": string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id": string,"professional_id": string,"rescheduled_to_id"?: string | null,"series_id"?: string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                    "arrived_at"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cancelled_by_institution"?: boolean | null,"confirmed_at"?: string | null,"confirmed_via"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at": string,"finished_at"?: string | null,"id"?: string,"institution_id": string,"is_overbook"?: boolean,"no_show_at"?: string | null,"overbook_reason"?: string | null,"patient_id": string,"professional_id": string,"rescheduled_to_id"?: string | null,"series_id"?: string | null,"session_type_id": string,"site_id": string,"started_at"?: string | null,"starts_at": string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cancelled_by_institution"?: boolean | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institution_id"?: string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id"?: string,"professional_id"?: string,"rescheduled_to_id"?: string | null,"series_id"?: string | null,"session_type_id"?: string,"site_id"?: string,"starts_at"?: string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                    "arrived_at"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cancelled_by_institution"?: boolean | null,"confirmed_at"?: string | null,"confirmed_via"?: string | null,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"finished_at"?: string | null,"id"?: string,"institution_id"?: string,"is_overbook"?: boolean,"no_show_at"?: string | null,"overbook_reason"?: string | null,"patient_id"?: string,"professional_id"?: string,"rescheduled_to_id"?: string | null,"series_id"?: string | null,"session_type_id"?: string,"site_id"?: string,"started_at"?: string | null,"starts_at"?: string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -752,6 +752,9 @@ isOneToOne: false
 "add_schedule_template":
 { Args: { "p_end_time": string,"p_institution_id": string,"p_professional_id": string,"p_site_id": string,"p_start_time": string,"p_valid_from"?: string,"p_weekday": number }; Returns: string
                            },
+"advance_appointment":
+{ Args: { "p_appointment_id": string,"p_institution_id": string,"p_step": string,"p_via"?: string }; Returns: boolean
+                           },
 "cancel_appointment":
 { Args: { "p_appointment_id": string,"p_by_institution": boolean,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
@@ -826,6 +829,9 @@ isOneToOne: false
                            },
 "set_patient_coverage":
 { Args: { "p_institution_id": string,"p_member_number": string,"p_patient_id": string,"p_payer_id": string,"p_valid_from": string }; Returns: boolean
+                           },
+"undo_appointment_step":
+{ Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
 "update_patient":
 { Args: { "p_address": string,"p_birth_date": string,"p_chosen_name": string,"p_document_number": string,"p_document_type": string,"p_email": string,"p_first_name": string,"p_institution_id": string,"p_last_name": string,"p_patient_id": string,"p_phone": string,"p_registered_sex": string }; Returns: boolean

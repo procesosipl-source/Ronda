@@ -248,3 +248,32 @@ update public.appointment
    set status = 'cancelled', cancelled_at = now(), cancel_reason = 'Viaja por trabajo', cancelled_by_institution = false
  where series_id is not null
    and starts_at = (select min(starts_at) + interval '7 days' from public.appointment where series_id is not null);
+
+-- ---------------------------------------------------------------------------
+-- El día de hoy (semana 13), para que el Panel de turnos tenga movimiento en local.
+-- Las horas son relativas al momento en que se corre el seed (redondeadas a 5 minutos).
+-- ---------------------------------------------------------------------------
+with base as (
+  select to_timestamp(floor(extract(epoch from now()) / 300) * 300) as b
+),
+hoy (document_number, professional_id, session_type, starts, minutes, status, confirmed, arrived, started, finished) as (
+  select * from (values
+    ('38.222.302', 'c0000000-0000-0000-0000-000000000001'::uuid, 'Terapia individual',   interval '-3 hours',     45, 'attended',    true,  interval '-3 hours 5 minutes', interval '-3 hours', interval '-2 hours 15 minutes'),
+    ('40.111.201', 'c0000000-0000-0000-0000-000000000001'::uuid, 'Terapia individual',   interval '-25 minutes',  45, 'in_progress', true,  interval '-30 minutes', interval '-20 minutes', null::interval),
+    ('12.444.504', 'c0000000-0000-0000-0000-000000000002'::uuid, 'Consulta psiquiátrica', interval '-5 minutes',  30, 'waiting',     false, interval '-18 minutes', null::interval, null::interval),
+    ('45.333.403', 'c0000000-0000-0000-0000-000000000003'::uuid, 'Orientación familiar', interval '10 minutes',   45, 'waiting',     true,  interval '-6 minutes',  null::interval, null::interval),
+    ('50.555.605', 'c0000000-0000-0000-0000-000000000003'::uuid, 'Orientación familiar', interval '1 hour',       45, 'confirmed',   true,  null::interval, null::interval, null::interval),
+    ('AB123456',   'c0000000-0000-0000-0000-000000000003'::uuid, 'Admisión',             interval '2 hours',      45, 'scheduled',   false, null::interval, null::interval, null::interval)
+  ) as v
+)
+insert into public.appointment (institution_id, patient_id, professional_id, site_id, session_type_id, starts_at, ends_at, status,
+                                confirmed_at, confirmed_via, arrived_at, started_at, finished_at)
+select p.institution_id, p.id, h.professional_id, si.id, st.id,
+       base.b + h.starts, base.b + h.starts + make_interval(mins => h.minutes), h.status,
+       case when h.confirmed then base.b - interval '1 day' end, case when h.confirmed then 'phone' end,
+       base.b + h.arrived, base.b + h.started, base.b + h.finished
+from hoy h
+cross join base
+join public.patient p on p.institution_id = 'a0000000-0000-0000-0000-00000000000a' and p.document_number = h.document_number
+join public.site si on si.institution_id = p.institution_id and si.name = 'Sede Centro'
+join public.session_type st on st.institution_id = p.institution_id and st.name = h.session_type;

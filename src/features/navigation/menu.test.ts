@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupSections, visibleSections } from './menu'
+import { groupSections, visibleSections, startsOnDayPanel } from './menu'
 
 const allModules = ['coverage', 'groups', 'inpatient', 'medication']
 const labels = (roles: string[], modules: string[] = allModules) => visibleSections(roles, modules).map((s) => s.label)
@@ -25,8 +25,8 @@ describe('visibleSections', () => {
     ])
   })
 
-  it('Recepción no ve Auditoría ni lo clínico; ve Configuración por los feriados y cierres de sede', () => {
-    expect(labels(['reception'])).toEqual(['Inicio', 'Panel de turnos', 'Agenda', 'Pacientes', 'Profesionales', 'Configuración', 'Ayuda'])
+  it('Recepción no ve Auditoría ni lo clínico; empieza en el Panel de turnos y ve Configuración por los feriados', () => {
+    expect(labels(['reception'])).toEqual(['Panel de turnos', 'Agenda', 'Pacientes', 'Profesionales', 'Configuración', 'Ayuda'])
   })
 
   it('Enfermería ve internación y medicación, pero no la agenda', () => {
@@ -88,5 +88,17 @@ describe('groupSections', () => {
   it('no muestra un bloque vacío', () => {
     const blocks = groupSections(visibleSections(['reception'], allModules))
     expect(blocks.map((b) => b.group)).toEqual(['daily', 'footer'])
+  })
+})
+
+describe('startsOnDayPanel', () => {
+  it('Recepción y Administración empiezan en el Panel de turnos', () => {
+    expect(startsOnDayPanel(['reception'])).toBe(true)
+    expect(startsOnDayPanel(['administration'])).toBe(true)
+  })
+
+  it('si además tienen un rol con Inicio, empiezan en Inicio', () => {
+    expect(startsOnDayPanel(['reception', 'professional'])).toBe(false)
+    expect(startsOnDayPanel(['director'])).toBe(false)
   })
 })

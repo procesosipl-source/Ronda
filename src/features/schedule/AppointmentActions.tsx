@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router'
 import { FormField } from '../../components/FormField'
@@ -39,7 +39,18 @@ export interface AppointmentSummary {
  * Detalle del turno, con Cancelar y Reprogramar (flujo 06). Va dentro de un Modal.
  * `canAct`: la persona puede operar esta agenda. La base lo vuelve a controlar.
  */
-export function AppointmentDetail({ appointment: a, canAct, onDone }: { appointment: AppointmentSummary; canAct: boolean; onDone: (message: string) => void }) {
+export function AppointmentDetail({
+  appointment: a,
+  canAct,
+  onDone,
+  extraActions,
+}: {
+  appointment: AppointmentSummary
+  canAct: boolean
+  onDone: (message: string) => void
+  /** Acciones del día del turno (Panel de turnos): se muestran mientras no se esté cancelando ni reprogramando. */
+  extraActions?: ReactNode
+}) {
   const [mode, setMode] = useState<'view' | 'cancel' | 'reschedule'>('view')
   const local = mendozaDateTime(a.startsAt)
   const end = mendozaDateTime(a.endsAt)
@@ -73,6 +84,8 @@ export function AppointmentDetail({ appointment: a, canAct, onDone }: { appointm
 
       {mode === 'cancel' && <CancelForm appointment={a} onBack={() => setMode('view')} onDone={() => onDone('Listo, cancelamos el turno.')} />}
       {mode === 'reschedule' && <RescheduleForm appointment={a} onBack={() => setMode('view')} onDone={() => onDone('Listo, reprogramamos el turno.')} />}
+
+      {mode === 'view' && extraActions}
 
       {mode === 'view' && canAct && canChange(a.status) && !past && (
         <div className="flex flex-wrap justify-end gap-2">

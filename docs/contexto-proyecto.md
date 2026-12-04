@@ -338,13 +338,15 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 11 (04/12/2026):** tipos de sesión por institución, turnos y turnos recurrentes sin superposiciones, sobreturno marcado; dar un turno suma al profesional al equipo tratante ([ADR 0009](decisiones/0009-turnos-y-turnos-recurrentes.md)).
 - **Semana 12 (04/12/2026):** cancelar con motivo y reprogramar vinculando el turno nuevo; la base controla los saltos de estado. Feriados nacionales precargados y propios de cada institución, bloqueos de profesional y cierres de sede, que devuelven los turnos afectados sin tocarlos ([ADR 0010](decisiones/0010-bloqueos-feriados-cancelar-y-reprogramar.md)).
+- **Semana 13 (04/12/2026):** el día del turno con la hora de cada paso, un paso por función del servidor y deshacer el último el mismo día con motivo; Panel de turnos como inicio de Recepción y Administración ([ADR 0011](decisiones/0011-el-dia-del-turno.md)).
 
-**Para arrancar la semana 13** (panel del día de recepción)
+**Para arrancar la semana 14** (Mi día y Sala de espera en el celular)
 
-1. Revisar el flujo 05 (el día del turno) y la pantalla diseñada en `docs/pantallas/`.
-2. Confirmar, marcar llegada, hacer pasar y finalizar usan los saltos de estado que ya controla la base (ADR 0010): hacen falta funciones del servidor para cada uno, auditadas.
-3. Aplicar en `ronda-dev` las migraciones de las semanas 9 a 12 y probar la agenda en el celular.
-4. Cuando salga el decreto de feriados 2027, revisar los trasladables y el 20 de noviembre.
+1. Revisar las maquetas `mi-dia-celular-profesional` y `sala-de-espera-celular-recepcion` en `docs/pantallas/`.
+2. Reutilizar `advance_appointment` y `undo_appointment_step` (ADR 0011): la semana es de pantallas, no de base.
+3. Decidir la barra inferior del celular (Mi día, Agenda, Pacientes, Más) y cómo convive con el menú lateral.
+4. Aplicar en `ronda-dev` las migraciones de las semanas 9 a 13 y probar en el celular.
+5. Cuando salga el decreto de feriados 2027, revisar los trasladables y el 20 de noviembre.
 
 **Quedó para más adelante**
 

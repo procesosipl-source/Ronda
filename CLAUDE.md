@@ -12,7 +12,7 @@ Usuarios: dirección, administración, profesionales (psicología, psiquiatría,
 
 ## Estado actual
 
-Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12); sigue el panel del día de recepción (semana 13). El orden previsto es:
+Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) y Panel de turnos con el día del turno (semana 13); siguen Mi día y Sala de espera en el celular (semana 14). El orden previsto es:
 
 1. Fundaciones: estructura del proyecto, instituciones, usuarios, roles, auditoría.
 2. Datos maestros: pacientes, profesionales, obras sociales, prestaciones, tarifario.
@@ -92,6 +92,8 @@ No agregues dependencias nuevas sin explicarme para qué y qué alternativa desc
 | Bloqueo | `agenda_block` | Tiempo sin turnos de un profesional (reunión, licencia) o cierre de una sede. No cancela turnos: devuelve los afectados. |
 | Feriado | `holiday` | Día sin turnos de la institución. Los nacionales vienen precargados; cada una suma o quita. |
 | Tipo de sesión | `session_type` | Catálogo de cada institución (Terapia individual, Admisión…). |
+| Pasos del día | `advance_appointment()` / `undo_appointment_step()` | Confirmar, Marcar llegada, Hacer pasar, Finalizar y Ausente, cada uno con su hora. Se deshace solo el último, el mismo día y con motivo (ADR 0011). |
+| Panel de turnos | ruta `/panel` | Inicio de Recepción y Administración: quién está, quién llega y qué resolver hoy. |
 | Asistencia | `attendance` | Presente / ausente de un turno o encuentro grupal. |
 | Evolución | `clinical_note` | Registro clínico de un profesional sobre un paciente. Borrador o firmada. |
 | Adenda | `clinical_note_addendum` | Corrección o agregado a una evolución firmada. |

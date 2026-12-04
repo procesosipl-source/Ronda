@@ -41,9 +41,20 @@ export interface MenuSection {
 
 const everyone: readonly RoleCode[] = roleCodes
 
+/**
+ * Quiénes empiezan en Inicio. Recepción y Administración empiezan en el Panel de turnos
+ * (docs/pantallas/panel-del-dia.md); si además tienen uno de estos roles, conservan Inicio.
+ */
+export const homeRoles: readonly RoleCode[] = ['director', 'coordinator', 'professional', 'nursing']
+
+/** ¿Esta persona entra directo al Panel de turnos? */
+export function startsOnDayPanel(roles: readonly string[]): boolean {
+  return roles.some((r) => r === 'reception' || r === 'administration') && !roles.some((r) => (homeRoles as readonly string[]).includes(r))
+}
+
 export const menuSections: readonly MenuSection[] = [
-  { key: 'home', label: 'Inicio', icon: 'home', group: 'daily', roles: 'all', path: '/' },
-  { key: 'day-panel', label: 'Panel de turnos', icon: 'clipboard', group: 'daily', roles: everyone, arrives: 'Llega en la semana 13.' },
+  { key: 'home', label: 'Inicio', icon: 'home', group: 'daily', roles: homeRoles, path: '/' },
+  { key: 'day-panel', label: 'Panel de turnos', icon: 'clipboard', group: 'daily', roles: everyone, path: '/panel' },
   { key: 'schedule', label: 'Agenda', icon: 'calendar', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception', 'professional'], path: '/agenda' },
   { key: 'patients', label: 'Pacientes', icon: 'user', group: 'daily', roles: everyone, path: '/pacientes' },
   { key: 'professionals', label: 'Profesionales', icon: 'stethoscope', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception'], path: '/profesionales' },
