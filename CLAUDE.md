@@ -12,7 +12,7 @@ Usuarios: dirección, administración, profesionales (psicología, psiquiatría,
 
 ## Estado actual
 
-Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: la disponibilidad ya se calcula desde los horarios (semana 10); siguen los turnos (semana 11). El orden previsto es:
+Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10) y turnos con series (semana 11); siguen bloqueos, feriados, cancelar y reprogramar (semana 12). El orden previsto es:
 
 1. Fundaciones: estructura del proyecto, instituciones, usuarios, roles, auditoría.
 2. Datos maestros: pacientes, profesionales, obras sociales, prestaciones, tarifario.
@@ -86,7 +86,9 @@ No agregues dependencias nuevas sin explicarme para qué y qué alternativa desc
 | Plantilla horaria | `schedule_template` | Días y franjas en que atiende un profesional en una sede, con vigencia. |
 | Duración del turno | `institution_setting.default_appointment_minutes` / `professional.appointment_minutes` | La de la clínica, salvo que el profesional tenga la suya (ADR 0008). |
 | Disponibilidad | `professional_availability()` | Franjas libres calculadas en la base desde los horarios; no se guardan. |
-| Turno | `appointment` | Cita de un paciente con un profesional. |
+| Turno | `appointment` | Cita de un paciente con un profesional. Fuera de los horarios es sobreturno (`is_overbook`). No se borra: se cancela o se reprograma. |
+| Serie | `appointment_series` | Turnos recurrentes, cada 1 o 2 semanas hasta una fecha. |
+| Tipo de sesión | `session_type` | Catálogo de cada institución (Terapia individual, Admisión…). |
 | Asistencia | `attendance` | Presente / ausente de un turno o encuentro grupal. |
 | Evolución | `clinical_note` | Registro clínico de un profesional sobre un paciente. Borrador o firmada. |
 | Adenda | `clinical_note_addendum` | Corrección o agregado a una evolución firmada. |

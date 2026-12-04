@@ -23,7 +23,95 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_action": {
+            "appointment": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"ends_at": string,"id": string,"institution_id": string,"is_overbook": boolean,"overbook_reason": string | null,"patient_id": string,"professional_id": string,"series_id": string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"institution_id": string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id": string,"professional_id": string,"series_id"?: string | null,"session_type_id": string,"site_id": string,"starts_at": string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"institution_id"?: string,"is_overbook"?: boolean,"overbook_reason"?: string | null,"patient_id"?: string,"professional_id"?: string,"series_id"?: string | null,"session_type_id"?: string,"site_id"?: string,"starts_at"?: string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointment_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointment_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_institution_id_series_id_fkey"
+      columns: ["institution_id","series_id"]
+isOneToOne: false
+      referencedRelation: "appointment_series"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_institution_id_session_type_id_fkey"
+      columns: ["institution_id","session_type_id"]
+isOneToOne: false
+      referencedRelation: "session_type"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_institution_id_site_id_fkey"
+      columns: ["institution_id","site_id"]
+isOneToOne: false
+      referencedRelation: "site"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"appointment_series": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"frequency_weeks": number,"id": string,"institution_id": string,"patient_id": string,"professional_id": string,"until_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"frequency_weeks": number,"id"?: string,"institution_id": string,"patient_id": string,"professional_id": string,"until_date": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"frequency_weeks"?: number,"id"?: string,"institution_id"?: string,"patient_id"?: string,"professional_id"?: string,"until_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointment_series_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointment_series_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "appointment_series_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"audit_action": {
                   Row: {
                     "code": string,"id": string,"name": string
                   }
@@ -333,14 +421,14 @@ isOneToOne: false
                   ]
                 },"patient_status": {
                   Row: {
-                    "code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"is_initial": boolean,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
+                    "allows_appointments": boolean,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"is_initial": boolean,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"is_initial"?: boolean,"name": string,"sort_order": number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "allows_appointments"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"is_initial"?: boolean,"name": string,"sort_order": number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"is_initial"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "allows_appointments"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"is_initial"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -525,6 +613,26 @@ isOneToOne: false
       referencedColumns: ["institution_id","id"]
     }
                   ]
+                },"session_type": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "session_type_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"site": {
                   Row: {
                     "address": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"updated_at": string | null,"updated_by": string | null
@@ -573,6 +681,12 @@ isOneToOne: false
                            },
 "change_patient_status":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_to_status_id": string }; Returns: boolean
+                           },
+"create_appointment":
+{ Args: { "p_institution_id": string,"p_overbook_reason"?: string,"p_patient_id": string,"p_professional_id": string,"p_session_type_id": string,"p_site_id"?: string,"p_starts_at": string }; Returns: string
+                           },
+"create_appointment_series":
+{ Args: { "p_first_starts_at": string,"p_frequency_weeks": number,"p_institution_id": string,"p_overbook_reason"?: string,"p_patient_id": string,"p_professional_id": string,"p_session_type_id": string,"p_site_id"?: string,"p_until": string }; Returns: Json
                            },
 "create_patient":
 { Args: { "p_birth_date": string,"p_chosen_name"?: string,"p_document_number": string,"p_document_type": string,"p_email"?: string,"p_first_name": string,"p_institution_id": string,"p_last_name": string,"p_member_number"?: string,"p_payer_id"?: string,"p_phone"?: string,"p_registered_sex"?: string }; Returns: string

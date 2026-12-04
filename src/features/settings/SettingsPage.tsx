@@ -6,9 +6,14 @@ import { supabase } from '../../lib/supabase'
 import { useInstitution } from '../institutions/institutionContext'
 import { MembersPanel } from '../members/MembersPanel'
 import { getDefaultAppointmentMinutes, setDefaultAppointmentMinutes } from '../schedule/agendaApi'
+import { sessionTypeEditorRoles } from '../schedule/appointmentsApi'
+import { SessionTypesPanel } from '../schedule/SessionTypesPanel'
 import { formatMinutes } from '../schedule/agendaRules'
 
-/** Configuración de la institución. Solo Dirección (la base lo garantiza; acá solo se refleja). */
+/**
+ * Configuración de la institución. Usuarios, módulos y duración de los turnos: solo Dirección.
+ * Tipos de sesión: también Coordinación y Administración. La base lo garantiza; acá solo se refleja.
+ */
 export function SettingsPage() {
   const { current } = useInstitution()
   const [toast, setToast] = useState<string | null>(null)
@@ -19,11 +24,14 @@ export function SettingsPage() {
     return () => clearTimeout(timer)
   }, [toast])
 
-  if (!current.roles.some((role) => role.code === 'director')) {
+  const isDirector = current.roles.some((role) => role.code === 'director')
+  const canEditSessionTypes = current.roles.some((role) => sessionTypeEditorRoles.includes(role.code))
+
+  if (!isDirector && !canEditSessionTypes) {
     return (
       <section>
         <h1 className="text-[1.6rem] font-semibold">Configuración</h1>
-        <p className="mt-2 text-ink-2">Esta sección es solo para Dirección.</p>
+        <p className="mt-2 text-ink-2">Esta sección es para Dirección, Coordinación y Administración.</p>
       </section>
     )
   }
@@ -34,9 +42,10 @@ export function SettingsPage() {
         <h1 className="text-[1.6rem] font-semibold">Configuración</h1>
         <p className="mt-1 text-ink-2">{current.name}</p>
       </div>
-      <MembersPanel onDone={setToast} />
-      <AppointmentDurationPanel onDone={setToast} />
-      <ModulesPanel />
+      {isDirector && <MembersPanel onDone={setToast} />}
+      {isDirector && <AppointmentDurationPanel onDone={setToast} />}
+      {canEditSessionTypes && <SessionTypesPanel onDone={setToast} />}
+      {isDirector && <ModulesPanel />}
       {toast !== null && (
         <p role="status" className="fixed bottom-4 left-1/2 z-30 w-[min(90vw,420px)] -translate-x-1/2 rounded-control bg-ink px-4 py-3 text-white">
           {toast}

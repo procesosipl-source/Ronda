@@ -190,3 +190,42 @@ join public.patient p on p.institution_id = pr.institution_id and p.document_num
 -- Carla Montaña hace controles de psiquiatría de 30 minutos en Los Álamos.
 -- ---------------------------------------------------------------------------
 update public.professional set appointment_minutes = 30 where id = 'c0000000-0000-0000-0000-000000000002';
+
+-- ---------------------------------------------------------------------------
+-- Turnos ficticios (semana 11), siempre en la semana que viene para que la agenda local tenga datos.
+-- Martina Pérez tiene una serie semanal con Laura Funes; Joaquín Gómez, un turno suelto.
+-- Los pacientes pasan a Admisión, como en una clínica real antes de empezar a atenderse.
+-- ---------------------------------------------------------------------------
+update public.patient set status_id = s.id
+from public.patient_status s
+where s.institution_id = patient.institution_id and s.code = 'admission'
+  and patient.document_number in ('40.111.201', '38.222.302');
+
+with base as (
+  select date_trunc('week', (now() at time zone 'America/Argentina/Mendoza') + interval '7 days')::date as monday
+),
+series as (
+  insert into public.appointment_series (institution_id, patient_id, professional_id, frequency_weeks, until_date)
+  select p.institution_id, p.id, 'c0000000-0000-0000-0000-000000000001', 1, base.monday + 21
+  from public.patient p, base where p.document_number = '40.111.201'
+  returning id, institution_id, patient_id
+)
+insert into public.appointment (institution_id, patient_id, professional_id, site_id, session_type_id, starts_at, ends_at, series_id)
+select s.institution_id, s.patient_id, 'c0000000-0000-0000-0000-000000000001', si.id, st.id,
+       ((base.monday + w * 7) + time '09:00') at time zone 'America/Argentina/Mendoza',
+       ((base.monday + w * 7) + time '09:45') at time zone 'America/Argentina/Mendoza',
+       s.id
+from series s, base, generate_series(0, 3) as w
+join public.site si on si.name = 'Sede Centro'
+join public.session_type st on st.name = 'Terapia individual'
+where si.institution_id = s.institution_id and st.institution_id = s.institution_id;
+
+insert into public.appointment (institution_id, patient_id, professional_id, site_id, session_type_id, starts_at, ends_at)
+select p.institution_id, p.id, 'c0000000-0000-0000-0000-000000000001', si.id, st.id,
+       ((base.monday + 2) + time '09:45') at time zone 'America/Argentina/Mendoza',
+       ((base.monday + 2) + time '10:30') at time zone 'America/Argentina/Mendoza'
+from public.patient p
+cross join (select date_trunc('week', (now() at time zone 'America/Argentina/Mendoza') + interval '7 days')::date as monday) base
+join public.site si on si.institution_id = p.institution_id and si.name = 'Sede Centro'
+join public.session_type st on st.institution_id = p.institution_id and st.name = 'Admisión'
+where p.document_number = '38.222.302';

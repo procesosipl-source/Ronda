@@ -55,7 +55,7 @@ export const menuSections: readonly MenuSection[] = [
   { key: 'payers', label: 'Obras sociales', icon: 'idCard', group: 'admin', roles: ['director', 'administration'], path: '/obras-sociales' },
   { key: 'metrics', label: 'Métricas', icon: 'chart', group: 'admin', roles: ['director', 'coordinator', 'administration'], arrives: 'Llega con los indicadores, más adelante.' },
   { key: 'audit', label: 'Auditoría', icon: 'shield', group: 'admin', roles: ['director'], path: '/auditoria' },
-  { key: 'settings', label: 'Configuración', icon: 'settings', group: 'footer', roles: ['director'], path: '/configuracion' },
+  { key: 'settings', label: 'Configuración', icon: 'settings', group: 'footer', roles: ['director', 'coordinator', 'administration'], path: '/configuracion' },
   { key: 'help', label: 'Ayuda', icon: 'help', group: 'footer', roles: 'all', arrives: 'Llega más adelante.' },
 ]
 

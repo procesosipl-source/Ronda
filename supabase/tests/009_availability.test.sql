@@ -187,7 +187,7 @@ select is_empty(
 reset role;
 
 select is(
-  (select details from public.audit_log l join public.audit_action a on a.id = l.action_id where a.code = 'institution_setting_changed'),
+  (select details from public.audit_log l join public.audit_action a on a.id = l.action_id where a.code = 'institution_setting_changed' and l.institution_id = '11111111-1111-1111-1111-111111111111'),
   '{"setting": "Duración de los turnos", "before": 45, "after": 30}'::jsonb,
   'El cambio queda en la auditoría, con la duración anterior y la nueva'
 );

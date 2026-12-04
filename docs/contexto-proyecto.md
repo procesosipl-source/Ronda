@@ -336,11 +336,13 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 10 (04/12/2026):** duración de los turnos de la clínica (45 minutos) con duración propia opcional por profesional; disponibilidad calculada en la base y agenda semanal ([ADR 0008](decisiones/0008-duracion-de-turnos-y-disponibilidad.md)).
 
-**Para arrancar la semana 11** (nuevo turno y turnos recurrentes)
+- **Semana 11 (04/12/2026):** tipos de sesión por institución, turnos y turnos recurrentes sin superposiciones, sobreturno marcado; dar un turno suma al profesional al equipo tratante ([ADR 0009](decisiones/0009-turnos-y-turnos-recurrentes.md)).
 
-1. Revisar los flujos 04 (agendar), 05 (el día del turno) y 06 (ausente, cancelación y reprogramación) para sacar los estados del turno.
-2. Decidir el catálogo de tipos de sesión y si el sobreturno pide motivo.
-3. Restar los turnos tomados de `professional_availability` y validar en la base que dos turnos no se pisen.
+**Para arrancar la semana 12** (bloqueos, feriados, cancelar y reprogramar)
+
+1. Revisar los flujos 06 (ausente, cancelación y reprogramación) y 07 (bloqueos y feriados).
+2. Decidir el catálogo de motivos de cancelación y quién carga los feriados.
+3. Al bloquear, listar los turnos afectados sin borrarlos: alguien decide qué hacer con cada uno.
 
 **Quedó para más adelante**
 

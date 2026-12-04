@@ -70,3 +70,49 @@ export function formatMinutes(minutes: number): string {
   const m = rest === 0 ? '' : `${rest} minutos`
   return [h, m].filter((part) => part !== '').join(' ') || '0 minutos'
 }
+
+// ---------------------------------------------------------------------------
+// Horas de los turnos. La base guarda instantes (UTC); se muestran en hora de Mendoza.
+// ---------------------------------------------------------------------------
+const mendozaParts = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Argentina/Mendoza',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** Día ("AAAA-MM-DD") y hora ("HH:MM") en Mendoza de un instante. */
+export function mendozaDateTime(instant: string): { date: string; time: string } {
+  const parts = Object.fromEntries(mendozaParts.formatToParts(new Date(instant)).map((p) => [p.type, p.value]))
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` }
+}
+
+/**
+ * Instante de un día y una hora de Mendoza, para mandar a la base. Argentina usa UTC-3 todo el año
+ * (sin horario de verano desde 2009); si eso cambiara, esta es la única función a tocar.
+ */
+export function mendozaInstant(date: string, time: string): string {
+  return `${date}T${time.slice(0, 5)}:00-03:00`
+}
+
+/** Estados del turno (flujos 05 y 06). Coinciden con el check de la base. */
+export const appointmentStatusLabels: Record<string, string> = {
+  scheduled: 'Programado',
+  confirmed: 'Confirmado',
+  waiting: 'En sala de espera',
+  in_progress: 'En consulta',
+  attended: 'Atendido',
+  no_show: 'Ausente',
+  cancelled: 'Cancelado',
+  rescheduled: 'Reprogramado',
+}
+
+/** Frecuencias de los turnos recurrentes. */
+export const repeatOptions = [
+  { value: '0', label: 'No se repite' },
+  { value: '1', label: 'Cada semana' },
+  { value: '2', label: 'Cada 2 semanas' },
+] as const

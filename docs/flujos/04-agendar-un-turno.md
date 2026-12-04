@@ -45,7 +45,11 @@ flowchart TD
     class B3 warn
 ```
 
-El sobreturno no se bloquea: en una clínica pasa todos los días. Se permite y se marca, para que se vea en los indicadores de sobrecarga.
+El sobreturno no se bloquea: en una clínica pasa todos los días. Se permite y se marca, para que se vea en los indicadores de sobrecarga. El motivo es opcional.
+
+**El equipo tratante.** Si el profesional no integra el equipo del paciente, al darle el turno entra como Tratante y queda en la auditoría. Un profesional no puede darse a sí mismo un turno con un paciente cuyo equipo no integra: se lo da Coordinación o Recepción (flujo 03, [ADR 0009](../decisiones/0009-turnos-y-turnos-recurrentes.md)).
+
+**Turnos recurrentes.** Cada semana o cada 2 semanas, hasta 12 meses. Si alguna fecha está ocupada, se dan las demás y se avisa cuáles faltaron.
 
 ## La columna Cobertura
 
@@ -62,9 +66,9 @@ Es un diferencial de producto: recepción ve el problema de cobertura **antes** 
 
 | Acción | Dirección | Administración / Recepción | Profesional | Enfermería |
 |---|---|---|---|---|
-| Agendar para cualquiera | Sí | Sí | No | No |
+| Agendar para cualquiera | Sí (también Coordinación) | Sí | No | No |
 | Agendar en su propia agenda | — | — | Sí | No |
-| Ver la agenda de otro | Sí | Sí | No | No |
+| Ver la agenda de otro | Sí (también Coordinación) | Sí | No | No |
 
 ## Auditoría
 
