@@ -350,6 +350,12 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 **Para arrancar la semana 18** (historia clínica cronológica y auditoría de lectura)
 
+0. Leer los comentarios que dejó el equipo de IPL en el informe de avance (semanas 12 a 17, armado el 09/12/2026, en Claude Docs: https://claude.ai/artifact/KT4zQ3NDi4rCea45wdrVjd). Ahí están las tres decisiones que se le pidieron al equipo:
+   - qué cuenta como "leyó la HC" (propuesta: abrir el panel de evoluciones de un paciente);
+   - los tipos de documento de entrada (propuesta: estudio, consentimiento, orden médica, informe y otro);
+   - quién de IPL prueba en el celular.
+
+   Si todavía no contestaron, preguntarle al usuario antes de decidir.
 1. Auditoría de lectura: ver evoluciones queda en `audit_log`. Pendiente desde la semana 16 e imprescindible antes de usar Ronda con pacientes reales. Decidir cuándo cuenta como "ver": abrir la ficha, o abrir cada evolución.
 2. Historia clínica cronológica: evoluciones y adendas en una sola línea de tiempo, con los cambios de estado del paciente. Más adelante, los documentos de la HC (semana 19).
 3. Pantalla de Auditoría para Dirección: filtrar por paciente y por persona.
