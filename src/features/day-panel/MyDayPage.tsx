@@ -9,7 +9,10 @@ import { useInstitution } from '../institutions/institutionContext'
 import { displayName, todayInMendoza } from '../patients/patientRules'
 import { professionalName } from '../professionals/professionalRules'
 import { getMyProfessional } from '../schedule/agendaApi'
-import { blockSpanForDay, formatShortDay, mendozaDateTime } from '../schedule/agendaRules'
+import { listMyAttended } from '../clinical-notes/clinicalNotesApi'
+import { pendingNotes, pendingNotesDays } from '../clinical-notes/clinicalNoteRules'
+import { NoteEditor } from '../clinical-notes/NoteEditor'
+import { blockSpanForDay, formatLongDay, formatShortDay, mendozaDateTime } from '../schedule/agendaRules'
 import { AppointmentDetail } from '../schedule/AppointmentActions'
 import { listBlocks } from '../schedule/blocksApi'
 import { advanceAppointment, currentPayer, listDayAppointments, type PanelAppointment, type Step } from './dayPanelApi'
@@ -53,11 +56,20 @@ export function MyDayPage() {
     enabled: professionalId !== '',
     queryFn: () => listBlocks(current.id, { professionalId }, today, today),
   })
+  // Evoluciones (semana 16): la del turno en consulta y las que faltan de los últimos días.
+  const notesFrom = shiftDate(today, -pendingNotesDays)
+  const recent = useQuery({
+    queryKey: ['pending-notes', current.id, professionalId, notesFrom],
+    enabled: professionalId !== '',
+    queryFn: () => listMyAttended(current.id, professionalId, notesFrom),
+  })
+  const [writing, setWriting] = useState<Writing | null>(null)
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['day-panel', current.id] })
     void queryClient.invalidateQueries({ queryKey: ['appointments', current.id] })
     void queryClient.invalidateQueries({ queryKey: ['patient-appointments', current.id] })
+    void queryClient.invalidateQueries({ queryKey: ['pending-notes', current.id] })
   }
   const step = useMutation({
     mutationFn: (v: { id: string; step: Step }) => advanceAppointment(current.id, v.id, v.step),
@@ -91,6 +103,23 @@ export function MyDayPage() {
     ...dayBlocks.map((b) => ({ kind: 'block' as const, time: b.span.allDay ? '00:00' : b.span.from, block: b.block, span: b.span })),
   ].sort((x, y) => x.time.localeCompare(y.time))
   const total = mineToday.length
+  const recentNotes = recent.data?.notes ?? []
+  const pending = pendingNotes(
+    (recent.data?.attended ?? []).filter((a) => a.status === 'attended'),
+    recentNotes,
+  )
+  const sessionNote = inSession !== null ? (recentNotes.find((n) => n.appointment_id === inSession.id) ?? null) : null
+  const write = (a: { id: string; starts_at: string; patient: { id: string } | null; session_type: { name: string } | null }, note: { id: string; body: string } | null) => {
+    if (a.patient === null) return
+    const local = mendozaDateTime(a.starts_at)
+    setWriting({
+      appointmentId: a.id,
+      patientId: a.patient.id,
+      context: `${a.session_type?.name ?? 'Sesión'} del ${formatLongDay(local.date).toLowerCase()}, ${local.time}`,
+      noteId: note?.id ?? null,
+      body: note?.body ?? '',
+    })
+  }
 
   return (
     <section className="mx-auto max-w-[560px]">
@@ -139,7 +168,19 @@ export function MyDayPage() {
                 <span className={`rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold tabular-nums ${toneClasses.brand}`}>{statusTag(inSession, now).text}</span>
               </div>
               <PatientLine appointment={inSession} large onOpen={() => setOpen(inSession)} />
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {sessionNote?.signed_at != null ? (
+                  <span className={`flex h-12 items-center justify-center rounded-control text-center text-[0.84rem] font-semibold ${toneClasses.ok}`}>Evolución firmada</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={recent.isPending}
+                    onClick={() => write(inSession, sessionNote)}
+                    className={`${secondaryButtonClass} h-12`}
+                  >
+                    {sessionNote !== null ? 'Seguir evolución' : 'Evolución'}
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={step.isPending}
@@ -223,6 +264,54 @@ export function MyDayPage() {
         </div>
       )}
 
+      {pending.length > 0 && (
+        <section className="mt-4 rounded-card border border-warn bg-surface shadow-card">
+          <h2 className="px-4 pt-3 text-[0.8rem] font-semibold tracking-wide text-warn uppercase">
+            {pending.length === 1 ? 'Falta 1 evolución' : `Faltan ${pending.length} evoluciones`}
+          </h2>
+          <p className="px-4 pb-1 text-[0.84rem] text-ink-3">Turnos atendidos de los últimos {pendingNotesDays} días sin evolución firmada.</p>
+          <ul>
+            {pending.map(({ appointment: a, state, noteId }) => {
+              const local = mendozaDateTime(a.starts_at)
+              const note = noteId !== null ? (recentNotes.find((n) => n.id === noteId) ?? null) : null
+              return (
+                <li key={a.id} className="flex min-h-14 items-center gap-3 border-t border-line px-4 py-2.5">
+                  <span className="w-20 shrink-0 text-[0.88rem] font-semibold tabular-nums">
+                    {formatShortDay(local.date)}
+                    <span className="block font-normal text-ink-3">{local.time}</span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{a.patient !== null ? displayName(a.patient) : 'Paciente'}</span>
+                    <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[0.75rem] font-semibold ${state === 'draft' ? toneClasses.warn : toneClasses.neutral}`}>
+                      {state === 'draft' ? 'Borrador sin firmar' : 'Sin escribir'}
+                    </span>
+                  </span>
+                  <button type="button" onClick={() => write(a, note)} className={`${secondaryButtonClass} shrink-0`}>
+                    {state === 'draft' ? 'Continuar' : 'Escribir'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      <Modal title={writing?.noteId != null ? 'Continuar borrador' : 'Evolución'} open={writing !== null} onClose={() => setWriting(null)}>
+        {writing !== null && (
+          <NoteEditor
+            patientId={writing.patientId}
+            context={writing.context}
+            appointmentId={writing.appointmentId}
+            noteId={writing.noteId}
+            initialBody={writing.body}
+            onDone={(text) => {
+              setWriting(null)
+              setMessage({ tone: 'ok', text })
+            }}
+          />
+        )}
+      </Modal>
+
       <Modal title="Turno" open={open !== null} onClose={() => setOpen(null)}>
         {open !== null && (
           <AppointmentDetail
@@ -238,6 +327,21 @@ export function MyDayPage() {
       </Modal>
     </section>
   )
+}
+
+interface Writing {
+  appointmentId: string
+  patientId: string
+  context: string
+  noteId: string | null
+  body: string
+}
+
+/** Suma (o resta) días a una fecha AAAA-MM-DD. */
+function shiftDate(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
 }
 
 function PatientLine({ appointment: a, large = false, hideDetails = false, onOpen }: { appointment: PanelAppointment; large?: boolean; hideDetails?: boolean; onOpen: () => void }) {

@@ -316,3 +316,44 @@ from dias d
 join public.patient p on p.institution_id = 'a0000000-0000-0000-0000-00000000000a' and p.document_number = d.document_number
 join public.site si on si.institution_id = p.institution_id and si.name = 'Sede Centro'
 join public.session_type st on st.institution_id = p.institution_id and st.name = 'Terapia individual';
+
+-- ---------------------------------------------------------------------------
+-- Evoluciones (semana 16), escritas por Laura Funes sobre los turnos atendidos de Martina Pérez:
+-- dos firmadas y un borrador. El seed se hace pasar por Laura para que figure como autora.
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000005","role":"authenticated"}', false);
+
+with notas (days_ago, body, signed) as (
+  select * from (values
+    (42, 'Primera sesión. Martina consulta por ansiedad ante los exámenes de la facultad y dificultad para dormir. Se presenta colaboradora. Se acuerda encuadre semanal y registro de situaciones que le generan ansiedad.', true),
+    (35, 'Trae el registro completo. Identifica pensamientos anticipatorios antes de rendir. Se trabajan técnicas de respiración y se acuerda practicarlas antes de dormir.', true),
+    (14, 'Refiere que durmió mejor la última semana. Rindió un parcial y aprobó. Pendiente: revisar con ella la próxima fecha de examen y', false)
+  ) as v
+),
+src as (
+  select gen_random_uuid() as id, a.institution_id, a.patient_id, a.professional_id, a.id as appointment_id,
+         (a.starts_at at time zone 'America/Argentina/Mendoza')::date as session_date, n.body, n.signed,
+         date_trunc('second', a.ends_at + interval '20 minutes') as signed_at
+  from notas n
+  join public.appointment a
+    on a.status = 'attended'
+   and a.patient_id = (select id from public.patient where institution_id = 'a0000000-0000-0000-0000-00000000000a' and document_number = '40.111.201')
+   and (a.starts_at at time zone 'America/Argentina/Mendoza')::date = (now() at time zone 'America/Argentina/Mendoza')::date - n.days_ago
+)
+insert into public.clinical_note (id, institution_id, patient_id, professional_id, appointment_id, session_date, body,
+                                  signed_at, signed_by, signed_professional_name, signed_discipline_name,
+                                  signed_license_kind, signed_license_province, signed_license_number, content_hash)
+select s.id, s.institution_id, s.patient_id, s.professional_id, s.appointment_id, s.session_date, s.body,
+       case when s.signed then s.signed_at end,
+       case when s.signed then '10000000-0000-0000-0000-000000000005'::uuid end,
+       case when s.signed then pr.first_name || ' ' || pr.last_name end,
+       case when s.signed then d.name end,
+       case when s.signed then pr.license_kind end,
+       case when s.signed then pr.license_province end,
+       case when s.signed then pr.license_number end,
+       case when s.signed then private.clinical_note_hash(s.id, s.patient_id, s.professional_id, s.session_date, s.signed_at, s.body) end
+from src s
+join public.professional pr on pr.id = s.professional_id
+join public.discipline d on d.id = pr.discipline_id;
+
+select set_config('request.jwt.claims', '', false);

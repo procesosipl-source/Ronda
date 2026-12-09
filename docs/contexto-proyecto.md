@@ -344,13 +344,15 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 15 (09/12/2026):** `ronda-dev-2` reemplaza a `ronda-dev` y la demo queda en internet. Cierre del día automático con `pg_cron` a la hora de cada institución, "Corregir: sí vino" dentro del plazo de cada institución y bloque Asistencia en la ficha del paciente ([ADR 0013](decisiones/0013-asistencia-y-ausentes.md)). Con esto se cierra la etapa de Agenda y turnos.
 
-**Para arrancar la semana 16** (evolución en borrador y firma)
+- **Semana 16 (09/12/2026):** evoluciones en borrador y firmadas. La firma la hace el servidor, con copia de los datos del profesional y la huella del texto; un trigger impide tocar una firmada. Leen el equipo tratante, Dirección y Coordinación. Panel Evoluciones en la ficha y "Faltan evoluciones" en Mi día ([ADR 0014](decisiones/0014-evolucion-borrador-y-firma.md)).
 
-1. Revisar el flujo 08 (evolución diaria) y la regla 5: una evolución firmada no se modifica ni se borra; la base lo impide con un trigger. Los borradores los edita solo su autor.
-2. Decidir quién puede escribir evoluciones (equipo tratante) y qué pasa con el texto de un borrador que nunca se firma.
-3. Pantalla: escribir y firmar desde la ficha del paciente y desde Mi día (el botón Evolución que quedó pendiente en la semana 14).
+**Para arrancar la semana 17** (adendas y quién ve la HC según el equipo tratante)
+
+1. Adenda (`clinical_note_addendum`): solo el autor de la evolución, con su propia firma y huella, debajo de la original y a la vista. Revisar el flujo 08.
+2. Decidir qué pasa con quien deja el equipo tratante: ¿sigue viendo lo que firmó? ¿Y la HC del paciente? (Hoy deja de ver todo.)
+3. Enfermería: solo de internados (llega con Internación) y nota de enfermería.
 4. Ajustes de Panel, Mi día y Sala de espera con lo que encuentren las pruebas en IPL.
-5. Al terminar la semana, aplicar la migración nueva en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`, para no duplicar datos).
+5. Al terminar la semana, aplicar la migración nueva en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`).
 
 **Quedó para más adelante**
 

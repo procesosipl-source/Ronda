@@ -60,16 +60,24 @@ flowchart TD
 
 ## Quién puede qué
 
-| Acción | Dirección | Administración | Profesional del equipo | Otro profesional | Enfermería |
+| Acción | Dirección y Coordinación | Administración y Recepción | Profesional del equipo | Otro profesional | Enfermería |
 |---|---|---|---|---|---|
-| Ver la evolución | Sí | **No** | Sí | No | Solo de internados |
+| Ver la evolución firmada | Sí | **No** | Sí | No | Solo de internados |
+| Ver un borrador | No | No | Solo el propio | No | Solo el propio |
 | Escribir una evolución | No | No | Sí | No | Nota de enfermería |
 | Editar un borrador | No | No | Solo el propio | No | Solo el propio |
 | Firmar | No | No | Sí, la propia | No | Sí, la propia |
 | Agregar adenda | No | No | Solo a la propia | No | Solo a la propia |
 | Modificar una firmada | **Nadie** | **Nadie** | **Nadie** | **Nadie** | **Nadie** |
 
-Dirección lee pero no escribe: no atiende. Administración no ve contenido clínico, y cada intento queda registrado.
+Dirección y Coordinación leen pero no escriben, salvo que además atiendan: Coordinación se sumó el 09/12/2026 ([ADR 0014](../decisiones/0014-evolucion-borrador-y-firma.md)). Administración no ve contenido clínico, y cada intento de escribir queda registrado.
+
+Cómo quedó en la semana 16 ([ADR 0014](../decisiones/0014-evolucion-borrador-y-firma.md)):
+
+- **El borrador queda hasta que su autor lo firme o lo descarte.** No vence solo. Mi día avisa los turnos atendidos de los últimos 7 días sin evolución firmada.
+- **Se puede escribir sin turno** (un llamado, una interconsulta): queda como "Registro sin turno", con la fecha de hoy. Con turno, una sola evolución activa por profesional.
+- **Si el profesional deja el equipo tratante, ya no firma su borrador.**
+- **La firma copia** nombre, disciplina y matrícula del momento, y guarda la huella del texto.
 
 ## Lo que hace la base, no la pantalla
 

@@ -11,6 +11,8 @@ import { schemaResolver } from '../../lib/formValidation'
 import { useInstitution } from '../institutions/institutionContext'
 import { listPayers, payerKindLabel } from '../payers/payers'
 import { PatientAttendancePanel } from '../attendance/PatientAttendancePanel'
+import { clinicalReaderRoles } from '../clinical-notes/clinicalNoteRules'
+import { PatientNotesPanel } from '../clinical-notes/PatientNotesPanel'
 import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
 import {
@@ -142,6 +144,13 @@ export function PatientPage() {
         <CareTeamPanel patientId={p.id} patientName={displayName(p)} />
 
         <PatientAppointmentsPanel patientId={p.id} />
+
+        {/* Las evoluciones son texto largo: ocupan todo el ancho. Solo para quien puede leerlas (la base lo vuelve a controlar). */}
+        {current.roles.some((role) => clinicalReaderRoles.includes(role.code)) && (
+          <div className="lg:col-span-2">
+            <PatientNotesPanel patientId={p.id} />
+          </div>
+        )}
 
         <PatientAttendancePanel patientId={p.id} />
 
