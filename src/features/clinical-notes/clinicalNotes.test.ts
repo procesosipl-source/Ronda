@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { noteSchema, pendingNotes, shortHash, sortNotes } from './clinicalNoteRules'
+import { addendaByNote, addendumSchema, noteSchema, pendingNotes, shortHash, sortNotes } from './clinicalNoteRules'
 
 describe('pendingNotes', () => {
   const attended = [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }]
@@ -42,5 +42,30 @@ describe('shortHash', () => {
   it('muestra las primeras 12 letras de la huella', () => {
     expect(shortHash('b221d9dbb083a7f33428d7c2a3c3198a')).toBe('b221d9dbb083')
     expect(shortHash(null)).toBe('')
+  })
+})
+
+describe('addendaByNote', () => {
+  it('agrupa las firmadas de cada evolución en el orden en que se firmaron, y aparta el borrador', () => {
+    const addenda = [
+      { id: 'b', clinical_note_id: 'n1', signed_at: '2026-12-09T15:00:00Z', created_at: '2026-12-09T14:00:00Z' },
+      { id: 'a', clinical_note_id: 'n1', signed_at: '2026-12-08T15:00:00Z', created_at: '2026-12-08T14:00:00Z' },
+      { id: 'd', clinical_note_id: 'n1', signed_at: null, created_at: '2026-12-09T16:00:00Z' },
+      { id: 'c', clinical_note_id: 'n2', signed_at: '2026-12-07T15:00:00Z', created_at: '2026-12-07T14:00:00Z' },
+    ]
+    const result = addendaByNote(addenda)
+    expect(result.get('n1')?.signed.map((a) => a.id)).toEqual(['a', 'b'])
+    expect(result.get('n1')?.draft?.id).toBe('d')
+    expect(result.get('n2')?.signed.map((a) => a.id)).toEqual(['c'])
+    expect(result.get('n2')?.draft).toBeNull()
+    expect(result.get('n3')).toBeUndefined()
+  })
+})
+
+describe('addendumSchema', () => {
+  it('no acepta una adenda vacía', () => {
+    const result = addendumSchema.safeParse({ body: '   ' })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe('Escribí la adenda antes de guardar.')
   })
 })

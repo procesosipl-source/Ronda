@@ -12,7 +12,7 @@ Usuarios: dirección, administración, profesionales (psicología, psiquiatría,
 
 ## Estado actual
 
-Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) Panel de turnos con el día del turno (semana 13), celular: Mi día, Sala de espera y barra de abajo (semana 14) y asistencia y ausentes, con cierre del día automático (semana 15). Agenda y turnos terminado. Registro clínico: evolución en borrador y firma (semana 16); siguen adendas y quién ve la HC (semana 17). El orden previsto es:
+Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) Panel de turnos con el día del turno (semana 13), celular: Mi día, Sala de espera y barra de abajo (semana 14) y asistencia y ausentes, con cierre del día automático (semana 15). Agenda y turnos terminado. Registro clínico: evolución en borrador y firma (semana 16), adendas y quién ve la HC (semana 17); sigue la HC cronológica con auditoría de lectura (semana 18). El orden previsto es:
 
 1. Fundaciones: estructura del proyecto, instituciones, usuarios, roles, auditoría.
 2. Datos maestros: pacientes, profesionales, obras sociales, prestaciones, tarifario.
@@ -100,7 +100,8 @@ No agregues dependencias nuevas sin explicarme para qué y qué alternativa desc
 | Corregir ausente | `correct_no_show()` | "Corregir: sí vino": un ausente pasa a Atendido, con motivo, hasta `institution_setting.no_show_correction_days` después. |
 | Evolución | `clinical_note` | Registro clínico de un profesional sobre un paciente. Borrador (solo su autor) o firmada (no cambia más). Se escribe con `save_clinical_note_draft`, `sign_clinical_note` y `discard_clinical_note_draft` (ADR 0014). |
 | Huella | `clinical_note.content_hash` | SHA-256 del texto firmado y sus datos: prueba que no cambió desde la firma. |
-| Adenda | `clinical_note_addendum` | Corrección o agregado a una evolución firmada. |
+| Adenda | `clinical_note_addendum` | Corrección o agregado a una evolución firmada, solo de quien la firmó. Borrador y firma, como la evolución (ADR 0015). |
+| Abrir la ficha | `open_patient_record()` | Dice si la persona ve la ficha completa, solo las evoluciones que firmó (dejó el equipo tratante) o nada; la negativa queda en la auditoría. |
 | Actividad grupal | `group_activity` | Grupo o taller estable (ej. grupo DBT). |
 | Encuentro | `group_session` | Una ocurrencia de la actividad grupal, con asistencia por paciente. |
 | Internación | `admission` | Episodio de internación con ingreso, egreso y días autorizados. |

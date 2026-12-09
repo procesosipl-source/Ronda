@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { Notice, primaryButtonClass } from '../../components/Notice'
 import { useInstitution } from '../institutions/institutionContext'
 import { patientCreatorRoles, patientReaderRoles, searchPatients } from './patientsApi'
-import { ageOn, documentTypeLabel, listName, todayInMendoza } from './patientRules'
+import { listFormerPatients } from '../clinical-notes/clinicalNotesApi'
+import { ageOn, documentTypeLabel, formatDate, listName, todayInMendoza } from './patientRules'
 
 /** Pacientes: buscador y lista (flujo 01, "Recepción busca por DNI"). */
 export function PatientsPage() {
@@ -26,7 +27,10 @@ export function PatientsPage() {
         )}
       </div>
       {canRead || onlyOwn ? (
-        <PatientList onlyOwn={onlyOwn} />
+        <>
+          <PatientList onlyOwn={onlyOwn} />
+          {roles.includes('professional') && <FormerPatients />}
+        </>
       ) : (
         <p className="mt-4 max-w-[560px] text-ink-2">
           Acá vas a ver la lista de pacientes cuando tu rol lo permita. Si tenés que ver a alguien, pedíselo a Coordinación.
@@ -98,6 +102,43 @@ function PatientList({ onlyOwn }: { onlyOwn: boolean }) {
       </div>
       {results.data?.length === 50 && <p className="mt-2 text-[0.84rem] text-ink-3">Mostramos los primeros 50. Escribí más para achicar la búsqueda.</p>}
     </>
+  )
+}
+
+/**
+ * Pacientes de cuyo equipo tratante la persona ya no forma parte, pero de los que firmó evoluciones (ADR 0015).
+ * Al abrirlos ve solo esas evoluciones. Si no hay ninguno, no se muestra nada.
+ */
+function FormerPatients() {
+  const { current } = useInstitution()
+  const former = useQuery({
+    queryKey: ['former-patients', current.id],
+    queryFn: () => listFormerPatients(current.id),
+  })
+  if (former.isError) {
+    return (
+      <div className="mt-6">
+        <Notice tone="danger">{former.error.message}</Notice>
+      </div>
+    )
+  }
+  if (former.data === undefined || former.data.length === 0) return null
+
+  return (
+    <div className="mt-8">
+      <h2 className="text-[1.1rem] font-semibold">Pacientes que atendiste antes</h2>
+      <p className="mt-1 text-[0.84rem] text-ink-3">Ya no integrás su equipo tratante. Ves solo las evoluciones que firmaste.</p>
+      <ul className="mt-3 rounded-card border border-line bg-surface shadow-card">
+        {former.data.map((p) => (
+          <li key={p.patient_id} className="border-b border-line last:border-b-0">
+            <Link to={`/pacientes/${p.patient_id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-sunk sm:px-5">
+              <span className="min-w-[180px] flex-1 font-semibold">{p.display_name}</span>
+              <span className="text-[0.88rem] text-ink-2">Última evolución: {formatDate(p.last_session_date)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

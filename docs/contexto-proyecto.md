@@ -346,11 +346,13 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 16 (09/12/2026):** evoluciones en borrador y firmadas. La firma la hace el servidor, con copia de los datos del profesional y la huella del texto; un trigger impide tocar una firmada. Leen el equipo tratante, Dirección y Coordinación. Panel Evoluciones en la ficha y "Faltan evoluciones" en Mi día ([ADR 0014](decisiones/0014-evolucion-borrador-y-firma.md)).
 
-**Para arrancar la semana 17** (adendas y quién ve la HC según el equipo tratante)
+- **Semana 17 (09/12/2026):** adendas con borrador y firma, solo del autor de la evolución. Quien deja el equipo tratante ve solo lo que firmó y lo puede seguir corrigiendo. Abrir la ficha de un paciente ajeno queda como acceso denegado ([ADR 0015](decisiones/0015-adendas-y-quien-ve-la-hc.md)).
 
-1. Adenda (`clinical_note_addendum`): solo el autor de la evolución, con su propia firma y huella, debajo de la original y a la vista. Revisar el flujo 08.
-2. Decidir qué pasa con quien deja el equipo tratante: ¿sigue viendo lo que firmó? ¿Y la HC del paciente? (Hoy deja de ver todo.)
-3. Enfermería: solo de internados (llega con Internación) y nota de enfermería.
+**Para arrancar la semana 18** (historia clínica cronológica y auditoría de lectura)
+
+1. Auditoría de lectura: ver evoluciones queda en `audit_log`. Pendiente desde la semana 16 e imprescindible antes de usar Ronda con pacientes reales. Decidir cuándo cuenta como "ver": abrir la ficha, o abrir cada evolución.
+2. Historia clínica cronológica: evoluciones y adendas en una sola línea de tiempo, con los cambios de estado del paciente. Más adelante, los documentos de la HC (semana 19).
+3. Pantalla de Auditoría para Dirección: filtrar por paciente y por persona.
 4. Ajustes de Panel, Mi día y Sala de espera con lo que encuentren las pruebas en IPL.
 5. Al terminar la semana, aplicar la migración nueva en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`).
 

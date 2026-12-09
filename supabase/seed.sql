@@ -356,4 +356,25 @@ from src s
 join public.professional pr on pr.id = s.professional_id
 join public.discipline d on d.id = pr.discipline_id;
 
+-- Adenda (semana 17): Laura corrige su evolución de hace 35 días, dos días después de firmarla.
+with src as (
+  select gen_random_uuid() as addendum_id, n.id as note_id, n.institution_id, n.patient_id, n.professional_id, n.content_hash as note_hash,
+         n.signed_professional_name, n.signed_discipline_name, n.signed_license_kind, n.signed_license_province, n.signed_license_number,
+         date_trunc('second', n.signed_at + interval '2 days') as addendum_at,
+         'Corrijo: la respiración se acordó practicarla también antes de cada parcial, no solo antes de dormir.'::text as addendum_body
+  from public.clinical_note n
+  join public.patient p on p.id = n.patient_id
+  where p.institution_id = 'a0000000-0000-0000-0000-00000000000a' and p.document_number = '40.111.201'
+    and n.signed_at is not null
+    and n.session_date = (now() at time zone 'America/Argentina/Mendoza')::date - 35
+)
+insert into public.clinical_note_addendum (id, institution_id, clinical_note_id, patient_id, professional_id, body,
+                                           signed_at, signed_by, signed_professional_name, signed_discipline_name,
+                                           signed_license_kind, signed_license_province, signed_license_number, content_hash)
+select s.addendum_id, s.institution_id, s.note_id, s.patient_id, s.professional_id, s.addendum_body,
+       s.addendum_at, '10000000-0000-0000-0000-000000000005', s.signed_professional_name, s.signed_discipline_name,
+       s.signed_license_kind, s.signed_license_province, s.signed_license_number,
+       private.clinical_note_addendum_hash(s.addendum_id, s.note_id, s.note_hash, s.professional_id, s.addendum_at, s.addendum_body)
+from src s;
+
 select set_config('request.jwt.claims', '', false);

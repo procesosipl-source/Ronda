@@ -50,6 +50,33 @@ export function sortNotes<T extends { signed_at: string | null; session_date: st
   })
 }
 
+export const addendumSchema = z.object({
+  body: z.string().trim().min(1, { message: 'Escribí la adenda antes de guardar.' }),
+})
+
+/** Lo mínimo de una adenda que usan estas reglas. */
+export interface AddendumLike {
+  clinical_note_id: string
+  signed_at: string | null
+  created_at: string
+}
+
+/**
+ * Adendas de cada evolución (ADR 0015): las firmadas, en el orden en que se escribieron, y el borrador propio aparte.
+ * Una evolución tiene a lo sumo un borrador de adenda a la vez.
+ */
+export function addendaByNote<T extends AddendumLike>(addenda: readonly T[]): Map<string, { signed: T[]; draft: T | null }> {
+  const result = new Map<string, { signed: T[]; draft: T | null }>()
+  const sorted = [...addenda].sort((a, b) => (a.signed_at ?? a.created_at).localeCompare(b.signed_at ?? b.created_at))
+  for (const addendum of sorted) {
+    const entry = result.get(addendum.clinical_note_id) ?? { signed: [], draft: null }
+    if (addendum.signed_at === null) entry.draft = addendum
+    else entry.signed.push(addendum)
+    result.set(addendum.clinical_note_id, entry)
+  }
+  return result
+}
+
 /** Las primeras 12 letras de la huella, para mostrarla sin ocupar una línea entera. */
 export function shortHash(hash: string | null): string {
   return hash === null ? '' : hash.slice(0, 12)

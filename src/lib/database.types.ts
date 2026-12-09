@@ -283,6 +283,38 @@ isOneToOne: false
       referencedColumns: ["institution_id","id"]
     }
                   ]
+                },"clinical_note_addendum": {
+                  Row: {
+                    "body": string,"clinical_note_id": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"patient_id": string,"professional_id": string,"signed_at": string | null,"signed_by": string | null,"signed_discipline_name": string | null,"signed_license_kind": string | null,"signed_license_number": string | null,"signed_license_province": string | null,"signed_professional_name": string | null,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"clinical_note_id": string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"patient_id": string,"professional_id": string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_discipline_name"?: string | null,"signed_license_kind"?: string | null,"signed_license_number"?: string | null,"signed_license_province"?: string | null,"signed_professional_name"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"clinical_note_id"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"patient_id"?: string,"professional_id"?: string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_discipline_name"?: string | null,"signed_license_kind"?: string | null,"signed_license_number"?: string | null,"signed_license_province"?: string | null,"signed_professional_name"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clinical_note_addendum_institution_id_clinical_note_id_pat_fkey"
+      columns: ["institution_id","clinical_note_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "clinical_note"
+      referencedColumns: ["institution_id","id","patient_id"]
+    },{
+      foreignKeyName: "clinical_note_addendum_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clinical_note_addendum_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
                 },"discipline": {
                   Row: {
                     "code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
@@ -817,6 +849,9 @@ isOneToOne: false
 "deactivate_member":
 { Args: { "p_institution_id": string,"p_reason": string,"p_user_id": string }; Returns: boolean
                            },
+"discard_clinical_note_addendum_draft":
+{ Args: { "p_addendum_id": string,"p_institution_id": string }; Returns: boolean
+                           },
 "discard_clinical_note_draft":
 { Args: { "p_institution_id": string,"p_note_id": string }; Returns: boolean
                            },
@@ -846,6 +881,16 @@ isOneToOne: false
 "module_enabled":
 { Args: { "p_institution_id": string,"p_module_code": string }; Returns: boolean
                            },
+"my_former_patients":
+{ Args: { "p_institution_id": string }; Returns: {
+              "display_name": string,"last_session_date": string,"patient_id": string
+            }[]
+                           },
+"open_patient_record":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: {
+              "access": string,"display_name": string
+            }[]
+                           },
 "professional_availability":
 { Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
               "end_time": string,"ends_at": string,"site_id": string,"site_name": string,"slot_date": string,"start_time": string,"starts_at": string
@@ -859,6 +904,9 @@ isOneToOne: false
                            },
 "reschedule_appointment":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_new_starts_at": string,"p_overbook_reason"?: string,"p_site_id"?: string }; Returns: string
+                           },
+"save_clinical_note_addendum_draft":
+{ Args: { "p_addendum_id"?: string,"p_body": string,"p_institution_id": string,"p_note_id": string }; Returns: string
                            },
 "save_clinical_note_draft":
 { Args: { "p_appointment_id"?: string,"p_body": string,"p_institution_id": string,"p_note_id"?: string,"p_patient_id": string }; Returns: string
@@ -882,6 +930,9 @@ isOneToOne: false
                            },
 "sign_clinical_note":
 { Args: { "p_body": string,"p_institution_id": string,"p_note_id": string }; Returns: boolean
+                           },
+"sign_clinical_note_addendum":
+{ Args: { "p_addendum_id": string,"p_body": string,"p_institution_id": string }; Returns: boolean
                            },
 "undo_appointment_step":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean

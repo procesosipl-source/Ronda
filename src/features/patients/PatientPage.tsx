@@ -12,6 +12,7 @@ import { useInstitution } from '../institutions/institutionContext'
 import { listPayers, payerKindLabel } from '../payers/payers'
 import { PatientAttendancePanel } from '../attendance/PatientAttendancePanel'
 import { clinicalReaderRoles } from '../clinical-notes/clinicalNoteRules'
+import { openPatientRecord } from '../clinical-notes/clinicalNotesApi'
 import { PatientNotesPanel } from '../clinical-notes/PatientNotesPanel'
 import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
@@ -95,7 +96,7 @@ export function PatientPage() {
 
   if (patient.isError) return <Shell><Notice tone="danger">{patient.error.message}</Notice></Shell>
   if (patient.isPending) return <Shell><p role="status" className="text-ink-3">Cargando…</p></Shell>
-  if (patient.data === null) return <Shell><p className="text-ink-2">No encontramos este paciente, o no tenés permiso para verlo.</p></Shell>
+  if (patient.data === null) return <Shell><RestrictedRecord patientId={patientId} /></Shell>
   const p = patient.data
 
   return (
@@ -197,6 +198,50 @@ function Shell({ children }: { children: ReactNode }) {
       </Link>
       <div className="mt-2">{children}</div>
     </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Sin acceso a la ficha (ADR 0015)
+// ---------------------------------------------------------------------------
+
+/**
+ * La base no devolvió al paciente. Le pregunta al servidor qué puede ver quien abre la ficha:
+ * quien dejó el equipo tratante ve solo las evoluciones que firmó; si no, el intento queda como acceso denegado.
+ */
+function RestrictedRecord({ patientId }: { patientId: string }) {
+  const { current } = useInstitution()
+  const access = useQuery({
+    queryKey: ['patient-record-access', current.id, patientId],
+    queryFn: () => openPatientRecord(current.id, patientId),
+    // Cada consulta denegada queda en la auditoría: que no se repita sola.
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    retry: false,
+  })
+  const isProfessional = current.roles.some((role) => role.code === 'professional')
+
+  if (access.isError) return <Notice tone="danger">{access.error.message}</Notice>
+  if (access.isPending) return <p role="status" className="text-ink-3">Cargando…</p>
+  if (access.data.access === 'own_notes') {
+    return (
+      <>
+        <h1 className="text-[1.6rem] font-semibold">{access.data.displayName}</h1>
+        <div className="mt-3 max-w-[720px]">
+          <Notice tone="warn">Ya no integrás el equipo tratante de este paciente. Ves solo las evoluciones que firmaste, y les podés agregar adendas.</Notice>
+        </div>
+        <div className="mt-5">
+          <PatientNotesPanel patientId={patientId} ownOnly />
+        </div>
+      </>
+    )
+  }
+  return (
+    <p className="max-w-[560px] text-ink-2">
+      {isProfessional
+        ? 'No integrás el equipo tratante de este paciente, así que no podés ver su ficha. Si necesitás acceso, pedíselo a Dirección o Coordinación.'
+        : 'No encontramos este paciente, o no tenés permiso para verlo.'}
+    </p>
   )
 }
 
