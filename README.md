@@ -24,7 +24,7 @@ npm install                 # descarga las librerías
 cp .env.example .env.local  # crea tu archivo de configuración
 ```
 
-Completá `.env.local` con la URL y la **clave publicable** de `ronda-dev` (panel de Supabase → Project Settings → API Keys). La clave secreta nunca va en ese archivo: si la ponés por error, la aplicación no arranca y te avisa.
+Completá `.env.local` con la URL y la **clave publicable** de `ronda-dev-2` (panel de Supabase → Project Settings → API Keys). La clave secreta nunca va en ese archivo: si la ponés por error, la aplicación no arranca y te avisa.
 
 ## Comandos de todos los días
 
@@ -44,7 +44,7 @@ Todo cambio de la base se hace con un archivo en `supabase/migrations/`, nunca d
 
 ```bash
 npx supabase login                              # una sola vez
-npx supabase link --project-ref <ref-de-ronda-dev>
+npx supabase link --project-ref gdanieqybgzemytovhsz   # ronda-dev-2
 npx supabase start                              # base local (necesita Docker)
 npx supabase migration new <nombre>             # nueva migración
 npx supabase db reset                           # reconstruye la base local con migraciones + seed

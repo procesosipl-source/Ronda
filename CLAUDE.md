@@ -37,7 +37,7 @@ El prototipo visual de referencia está en `docs/prototipo/ronda-demo.html`. Las
 - Backend: Supabase — PostgreSQL, Auth, Storage, Row Level Security, Edge Functions.
 - Hosting: Vercel (frontend). Supabase (backend).
 - Tests: Vitest para frontend y lógica; pgTAP (vía Supabase CLI) para la base de datos y las políticas RLS.
-- Entornos: `ronda-dev` (desarrollo, solo datos ficticios). Producción se crea más adelante.
+- Entornos: `ronda-dev-2` (desarrollo, solo datos ficticios; reemplazó a `ronda-dev`, que quedó trabado). Producción se crea más adelante.
 
 No agregues dependencias nuevas sin explicarme para qué y qué alternativa descartaste.
 

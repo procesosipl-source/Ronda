@@ -294,6 +294,7 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 - [x] Proyecto importado en Vercel con sus dos variables (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`). Publicado en **https://ronda-liart.vercel.app**. Cada push a `main` se publica solo.
 - [x] Supabase Auth: usuario de prueba creado y direcciones permitidas cargadas (Site URL de Vercel y `localhost:5173`). Ingreso, salida y recuperación de contraseña probados y funcionando.
 - [x] Supabase CLI vinculada a `ronda-dev` y Docker Desktop instalado (26 de noviembre de 2026). La base local levanta con `npx supabase start`.
+- [x] `ronda-dev` quedó trabado en "Coming up" desde el 04/12/2026 y nunca se destrabó. Se reemplazó por **`ronda-dev-2`** (9 de diciembre de 2026), ID `gdanieqybgzemytovhsz`, región us-east-2 (Ohio; se eligió al crearlo, no São Paulo). Migraciones 1 a 12 y seed ficticio aplicados con `db push --include-seed`, CLI y `.env.local` apuntando ahí. En el panel: registro libre apagado, contraseña mínima de 10 y direcciones de Auth cargadas. En Vercel las dos variables `VITE_*` se recrearon como tipo **Config** (como Secret, Vercel no acepta el prefijo `VITE_`). Publicado y probado con el usuario de Recepción el 09/12/2026.
 - [x] `@hookform/resolvers` descartado por ahora: lo reemplaza `src/lib/formValidation.ts`, unas pocas líneas propias que conectan zod con react-hook-form.
 
 **A confirmar** (se pidió hacerlo desde el panel; verificar al empezar la semana 3)
@@ -347,7 +348,7 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 2. Decidir cómo se dispara el cierre del día (tarea programada en la base o Edge Function) y a qué hora.
 3. Mostrar la asistencia en la ficha del paciente (presentes, ausentes, cancelaciones).
 4. Ajustes de Panel, Mi día y Sala de espera con lo que digan los usuarios en el celular.
-5. `ronda-dev` estaba trabado en "Coming up" el 04/12/2026: aplicar las migraciones 9 a 14 cuando se destrabe (o en un proyecto nuevo).
+5. Hecho el 09/12/2026: todas las migraciones están en `ronda-dev-2`, que reemplaza a `ronda-dev`. Al terminar cada semana, aplicar las nuevas con `npx supabase db push` (sin `--include-seed`, para no duplicar datos).
 
 **Quedó para más adelante**
 
