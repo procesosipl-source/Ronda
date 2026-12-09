@@ -50,6 +50,22 @@ Toda cancelación pide **motivo** (texto libre) y si la pidió el paciente o la 
 
 Al cerrar el día, los turnos que quedaron en Programado o Confirmado y ya pasaron se marcan como Ausente, con el usuario "sistema". Recepción puede corregirlos después: la corrección queda registrada.
 
+Cómo quedó ([ADR 0013](../decisiones/0013-asistencia-y-ausentes.md), decidido el 09/12/2026):
+
+- **La hora de cierre es de cada institución** (23:00 al empezar). La base revisa cada 15 minutos y cierra a cada una a su hora.
+- **"Corregir: sí vino".** Si el paciente vino y nadie lo marcó, el ausente pasa a Atendido, con motivo obligatorio. Lo hacen quien maneja la agenda y el profesional del turno, hasta los días que fije la institución (7 al empezar). Queda que estaba ausente, quién lo corrigió y por qué.
+- **El ausente sin aviso descuenta de la autorización; la cancelación con aviso, no** (decidido el 09/12/2026). Será un ajuste de cada obra social, que por defecto descuenta; se programa con Autorizaciones.
+
+```mermaid
+flowchart LR
+    T["Turno Programado o Confirmado<br/>que nadie marcó"] -->|"hora de cierre<br/>de la institución"| A["Ausente<br/>(marcado por el sistema)"]
+    A -->|"Corregir: sí vino<br/>con motivo, dentro del plazo"| AT["Atendido<br/>(corregido)"]
+    A -->|"pasado el plazo"| X["🔒 Queda Ausente"]
+
+    classDef bloq fill:#FDECEA,stroke:#B42318,color:#B42318
+    class X bloq
+```
+
 ## Caminos que la base impide
 
 ```mermaid
@@ -57,9 +73,11 @@ flowchart LR
     A["Turno ya Atendido"] -->|se intenta cancelar| B["🔒 Rechazado"]
     C["Cancelación sin motivo"] --> D["🔒 Rechazado"]
     E["Se intenta borrar un turno"] --> F["🔒 Rechazado: se marca, no se borra"]
+    G["Ausente pasa a Atendido<br/>sin la función de corregir"] --> H["🔒 Rechazado"]
+    I["Se cambia el motivo<br/>de una corrección"] --> J["🔒 Rechazado"]
 
     classDef bloq fill:#FDECEA,stroke:#B42318,color:#B42318
-    class B,D,F bloq
+    class B,D,F,H,J bloq
 ```
 
 ## Auditoría

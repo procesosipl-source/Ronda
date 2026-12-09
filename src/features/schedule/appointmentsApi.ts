@@ -20,7 +20,7 @@ function toError(error: { code?: string; message: string }, fallback = connectio
 export async function listAppointments(institutionId: string, professionalId: string, from: string, to: string) {
   const { data, error } = await supabase
     .from('appointment')
-    .select('id, professional_id, starts_at, ends_at, status, is_overbook, overbook_reason, series_id, patient:patient(id, first_name, last_name, chosen_name), session_type:session_type(name), site:site(id, name)')
+    .select('id, professional_id, starts_at, ends_at, status, is_overbook, overbook_reason, series_id, no_show_by_system, no_show_corrected_at, no_show_correction_reason, patient:patient(id, first_name, last_name, chosen_name), session_type:session_type(name), site:site(id, name)')
     .eq('institution_id', institutionId)
     .eq('professional_id', professionalId)
     .gte('starts_at', mendozaInstant(from, '00:00'))

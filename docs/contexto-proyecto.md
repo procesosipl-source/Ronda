@@ -342,13 +342,15 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 - **Semana 13 (04/12/2026):** el día del turno con la hora de cada paso, un paso por función del servidor y deshacer el último el mismo día con motivo; Panel de turnos como inicio de Recepción y Administración ([ADR 0011](decisiones/0011-el-dia-del-turno.md)).
 - **Semana 14 (04/12/2026):** barra fija abajo en el celular, Mi día como inicio del profesional y Sala de espera como vista de celular del Panel de turnos ([ADR 0012](decisiones/0012-celular-mi-dia-y-sala-de-espera.md)).
 
-**Para arrancar la semana 15** (asistencia y ausentes, ajustes con usuarios)
+- **Semana 15 (09/12/2026):** `ronda-dev-2` reemplaza a `ronda-dev` y la demo queda en internet. Cierre del día automático con `pg_cron` a la hora de cada institución, "Corregir: sí vino" dentro del plazo de cada institución y bloque Asistencia en la ficha del paciente ([ADR 0013](decisiones/0013-asistencia-y-ausentes.md)). Con esto se cierra la etapa de Agenda y turnos.
 
-1. Revisar los flujos 05 y 06: ausente automático al cerrar el día (con el usuario "sistema") y si el ausente consume la autorización (configuración por obra social, llega con Autorizaciones).
-2. Decidir cómo se dispara el cierre del día (tarea programada en la base o Edge Function) y a qué hora.
-3. Mostrar la asistencia en la ficha del paciente (presentes, ausentes, cancelaciones).
-4. Ajustes de Panel, Mi día y Sala de espera con lo que digan los usuarios en el celular.
-5. Hecho el 09/12/2026: todas las migraciones están en `ronda-dev-2`, que reemplaza a `ronda-dev`. Al terminar cada semana, aplicar las nuevas con `npx supabase db push` (sin `--include-seed`, para no duplicar datos).
+**Para arrancar la semana 16** (evolución en borrador y firma)
+
+1. Revisar el flujo 08 (evolución diaria) y la regla 5: una evolución firmada no se modifica ni se borra; la base lo impide con un trigger. Los borradores los edita solo su autor.
+2. Decidir quién puede escribir evoluciones (equipo tratante) y qué pasa con el texto de un borrador que nunca se firma.
+3. Pantalla: escribir y firmar desde la ficha del paciente y desde Mi día (el botón Evolución que quedó pendiente en la semana 14).
+4. Ajustes de Panel, Mi día y Sala de espera con lo que encuentren las pruebas en IPL.
+5. Al terminar la semana, aplicar la migración nueva en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`, para no duplicar datos).
 
 **Quedó para más adelante**
 

@@ -277,3 +277,42 @@ cross join base
 join public.patient p on p.institution_id = 'a0000000-0000-0000-0000-00000000000a' and p.document_number = h.document_number
 join public.site si on si.institution_id = p.institution_id and si.name = 'Sede Centro'
 join public.session_type st on st.institution_id = p.institution_id and st.name = h.session_type;
+
+-- ---------------------------------------------------------------------------
+-- Turnos pasados (semana 15), para que la ficha tenga asistencia y el cierre del día tenga qué marcar.
+-- Martina Pérez: seis semanas con Laura Funes (atendidos, un ausente, una cancelación) y un turno de
+-- hace 2 días que nadie marcó. Joaquín Gómez: un turno de hace 10 días sin marcar (ya no se corrige).
+-- Los turnos sin marcar los pasa a Ausente el cierre del día (pg_cron, cada 15 minutos).
+-- ---------------------------------------------------------------------------
+with pasados (document_number, days_ago, status, cancel_reason) as (
+  select * from (values
+    ('40.111.201', 42, 'attended',  null),
+    ('40.111.201', 35, 'attended',  null),
+    ('40.111.201', 28, 'no_show',   null),
+    ('40.111.201', 21, 'cancelled', 'Turno con el dentista'),
+    ('40.111.201', 14, 'attended',  null),
+    ('40.111.201',  2, 'scheduled', null),
+    ('38.222.302', 10, 'scheduled', null)
+  ) as v
+),
+dias as (
+  select pa.*, (((now() at time zone 'America/Argentina/Mendoza')::date - pa.days_ago) + time '09:00') at time zone 'America/Argentina/Mendoza' as starts
+  from pasados pa
+)
+insert into public.appointment (institution_id, patient_id, professional_id, site_id, session_type_id, starts_at, ends_at, status,
+                                arrived_at, started_at, finished_at, no_show_at,
+                                cancelled_at, cancelled_by, cancel_reason, cancelled_by_institution)
+select p.institution_id, p.id, 'c0000000-0000-0000-0000-000000000001', si.id, st.id,
+       d.starts, d.starts + interval '45 minutes', d.status,
+       case when d.status = 'attended' then d.starts - interval '5 minutes' end,
+       case when d.status = 'attended' then d.starts end,
+       case when d.status = 'attended' then d.starts + interval '45 minutes' end,
+       case when d.status = 'no_show' then d.starts + interval '20 minutes' end,
+       case when d.status = 'cancelled' then d.starts - interval '1 day' end,
+       case when d.status = 'cancelled' then '10000000-0000-0000-0000-000000000004'::uuid end,
+       d.cancel_reason,
+       case when d.status = 'cancelled' then false end
+from dias d
+join public.patient p on p.institution_id = 'a0000000-0000-0000-0000-00000000000a' and p.document_number = d.document_number
+join public.site si on si.institution_id = p.institution_id and si.name = 'Sede Centro'
+join public.session_type st on st.institution_id = p.institution_id and st.name = 'Terapia individual';

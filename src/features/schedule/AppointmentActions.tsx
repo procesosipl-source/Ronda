@@ -12,7 +12,18 @@ import { shortTime } from '../professionals/professionalRules'
 import { listSites } from '../professionals/professionalsApi'
 import { getAvailability } from './agendaApi'
 import { appointmentStatusLabels, canChange, formatLongDay, mendozaDateTime } from './agendaRules'
-import { blockSchema, cancelSchema, rescheduleSchema, type BlockValues, type CancelValues, type RescheduleValues } from './appointmentForms'
+import { correctNoShow, getAttendanceSettings } from '../attendance/attendanceApi'
+import { canCorrectNoShow } from '../attendance/attendanceRules'
+import {
+  blockSchema,
+  cancelSchema,
+  correctNoShowSchema,
+  rescheduleSchema,
+  type BlockValues,
+  type CancelValues,
+  type CorrectNoShowValues,
+  type RescheduleValues,
+} from './appointmentForms'
 import { cancelAppointment, rescheduleAppointment } from './appointmentsApi'
 import { createBlock, type AffectedAppointment } from './blocksApi'
 
@@ -33,6 +44,16 @@ export interface AppointmentSummary {
   siteName: string
   /** Si cae en un feriado o en un horario bloqueado, el motivo. */
   conflict?: string | undefined
+  /** Ausentes (ADR 0013): si lo marcó el sistema y, si se corrigió, cuándo y por qué. */
+  noShowBySystem?: boolean | undefined
+  noShowCorrectedAt?: string | null | undefined
+  noShowCorrectionReason?: string | null | undefined
+}
+
+function statusText(a: AppointmentSummary): string {
+  if (a.status === 'no_show' && a.noShowBySystem === true) return 'Ausente · marcado por el sistema'
+  if (a.status === 'attended' && a.noShowCorrectedAt != null) return 'Atendido · corregido'
+  return appointmentStatusLabels[a.status] ?? a.status
 }
 
 /**
@@ -51,11 +72,19 @@ export function AppointmentDetail({
   /** Acciones del día del turno (Panel de turnos): se muestran mientras no se esté cancelando ni reprogramando. */
   extraActions?: ReactNode
 }) {
-  const [mode, setMode] = useState<'view' | 'cancel' | 'reschedule'>('view')
+  const { current } = useInstitution()
+  const [mode, setMode] = useState<'view' | 'cancel' | 'reschedule' | 'correct'>('view')
   const local = mendozaDateTime(a.startsAt)
   const end = mendozaDateTime(a.endsAt)
   const [now] = useState(() => Date.now())
   const past = Date.parse(a.startsAt) < now
+  const settings = useQuery({
+    queryKey: ['attendance-settings', current.id],
+    enabled: a.status === 'no_show' && canAct,
+    queryFn: () => getAttendanceSettings(current.id),
+  })
+  const correctable =
+    canAct && settings.data !== undefined && canCorrectNoShow(a.status, local.date, todayInMendoza(), settings.data.correctionDays)
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,16 +105,31 @@ export function AppointmentDetail({
         <Item label="Sede">{a.siteName}</Item>
         <Item label="Tipo de sesión">{a.sessionTypeName}</Item>
         <Item label="Estado">
-          {appointmentStatusLabels[a.status]}
+          {statusText(a)}
           {a.isOverbook && ' · sobreturno'}
         </Item>
       </dl>
       {a.conflict !== undefined && <Notice tone="warn">{a.conflict} Cancelalo o reprogramalo.</Notice>}
+      {a.noShowCorrectedAt != null && (
+        <p className="rounded-control bg-sunk px-3 py-2 text-[0.84rem] text-ink-2">
+          Estaba como ausente y se corrigió el {formatLongDay(mendozaDateTime(a.noShowCorrectedAt).date).toLowerCase()}: {a.noShowCorrectionReason}
+        </p>
+      )}
 
       {mode === 'cancel' && <CancelForm appointment={a} onBack={() => setMode('view')} onDone={() => onDone('Listo, cancelamos el turno.')} />}
       {mode === 'reschedule' && <RescheduleForm appointment={a} onBack={() => setMode('view')} onDone={() => onDone('Listo, reprogramamos el turno.')} />}
+      {mode === 'correct' && <CorrectNoShowForm appointment={a} onBack={() => setMode('view')} onDone={() => onDone('Listo, el turno quedó como Atendido.')} />}
 
       {mode === 'view' && extraActions}
+
+      {mode === 'view' && correctable && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <p className="mr-auto text-[0.8rem] text-ink-3">¿Vino y no se marcó? Se puede corregir hasta {settings.data?.correctionDays} días después del turno.</p>
+          <button type="button" onClick={() => setMode('correct')} className={secondaryButtonClass}>
+            Corregir: sí vino
+          </button>
+        </div>
+      )}
 
       {mode === 'view' && canAct && canChange(a.status) && !past && (
         <div className="flex flex-wrap justify-end gap-2">
@@ -139,6 +183,49 @@ function CancelForm({ appointment, onBack, onDone }: { appointment: AppointmentS
         </button>
         <button type="submit" disabled={mutation.isPending} className={`${primaryButtonClass} px-4`}>
           {mutation.isPending ? 'Cancelando…' : 'Cancelar turno'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** "Corregir: sí vino" (ADR 0013). El ausente pasa a Atendido; queda quién, cuándo y por qué. */
+function CorrectNoShowForm({ appointment, onBack, onDone }: { appointment: AppointmentSummary; onBack: () => void; onDone: () => void }) {
+  const { current } = useInstitution()
+  const { register, handleSubmit, formState } = useForm<CorrectNoShowValues>({
+    resolver: schemaResolver(correctNoShowSchema),
+    defaultValues: { reason: '' },
+  })
+  const mutation = useMutation({
+    mutationFn: (v: CorrectNoShowValues) => correctNoShow(current.id, appointment.id, v.reason),
+    onSuccess: onDone,
+  })
+  const { errors } = formState
+
+  return (
+    <form className="flex flex-col gap-4 border-t border-line pt-4" onSubmit={handleSubmit((v) => mutation.mutate(v))} noValidate>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="correctReason" className="text-[0.84rem] font-semibold">
+          ¿Qué pasó?
+        </label>
+        <textarea
+          id="correctReason"
+          rows={2}
+          {...register('reason')}
+          aria-invalid={errors.reason !== undefined}
+          placeholder="Ej.: vino y no se marcó la llegada"
+          className={textareaClass}
+        />
+        {errors.reason && <p className="text-[0.84rem] text-danger">{errors.reason.message}</p>}
+      </div>
+      <p className="text-[0.8rem] text-ink-3">El turno pasa a Atendido y cuenta como asistencia. Queda registrado que estaba ausente, quién lo corrigió y por qué.</p>
+      {mutation.isError && <Notice tone="danger">{mutation.error.message}</Notice>}
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={onBack} className={tertiaryButtonClass}>
+          Volver
+        </button>
+        <button type="submit" disabled={mutation.isPending} className={`${primaryButtonClass} px-4`}>
+          {mutation.isPending ? 'Corrigiendo…' : 'Sí vino'}
         </button>
       </div>
     </form>

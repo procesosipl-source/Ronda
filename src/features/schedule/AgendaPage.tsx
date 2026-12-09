@@ -238,6 +238,9 @@ function Week(props: {
     sessionTypeName: a.session_type?.name ?? '',
     siteName: a.site?.name ?? '',
     conflict: conflictOf(a),
+    noShowBySystem: a.no_show_by_system,
+    noShowCorrectedAt: a.no_show_corrected_at,
+    noShowCorrectionReason: a.no_show_correction_reason,
   })
 
   const dialogTitle =

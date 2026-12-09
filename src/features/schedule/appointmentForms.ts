@@ -39,6 +39,12 @@ export const cancelSchema = z.object({
 })
 export type CancelValues = z.input<typeof cancelSchema>
 
+/** "Corregir: sí vino" (ADR 0013): el motivo es obligatorio. */
+export const correctNoShowSchema = z.object({
+  reason: z.string().trim().min(1, { message: 'Escribí por qué se corrige.' }),
+})
+export type CorrectNoShowValues = z.input<typeof correctNoShowSchema>
+
 /**
  * Reprogramar: un horario libre del día elegido o, si es fuera de horario, hora y sede a mano.
  * `manual` dice cuál de los dos caminos se usa.

@@ -10,6 +10,7 @@ import { formatDateTime } from '../../lib/dates'
 import { schemaResolver } from '../../lib/formValidation'
 import { useInstitution } from '../institutions/institutionContext'
 import { listPayers, payerKindLabel } from '../payers/payers'
+import { PatientAttendancePanel } from '../attendance/PatientAttendancePanel'
 import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
 import {
@@ -141,6 +142,8 @@ export function PatientPage() {
         <CareTeamPanel patientId={p.id} patientName={displayName(p)} />
 
         <PatientAppointmentsPanel patientId={p.id} />
+
+        <PatientAttendancePanel patientId={p.id} />
 
         <CoveragePanel patientId={p.id} onChange={canEdit ? () => setDialog({ kind: 'coverage' }) : undefined} />
 

@@ -5,6 +5,7 @@ import { Notice, primaryButtonClass } from '../../components/Notice'
 import { supabase } from '../../lib/supabase'
 import { useInstitution } from '../institutions/institutionContext'
 import { MembersPanel } from '../members/MembersPanel'
+import { AttendanceSettingsPanel } from '../attendance/AttendanceSettingsPanel'
 import { getDefaultAppointmentMinutes, setDefaultAppointmentMinutes } from '../schedule/agendaApi'
 import { sessionTypeEditorRoles } from '../schedule/appointmentsApi'
 import { SessionTypesPanel } from '../schedule/SessionTypesPanel'
@@ -48,6 +49,7 @@ export function SettingsPage() {
       </div>
       {isDirector && <MembersPanel onDone={setToast} />}
       {isDirector && <AppointmentDurationPanel onDone={setToast} />}
+      {isDirector && <AttendanceSettingsPanel onDone={setToast} />}
       {canEditSessionTypes && <SessionTypesPanel onDone={setToast} />}
       {canManageAgenda && <HolidaysPanel onDone={setToast} />}
       {canManageAgenda && <SiteBlocksPanel onDone={setToast} />}
@@ -133,7 +135,7 @@ function AppointmentDurationPanel({ onDone }: { onDone: (message: string) => voi
 
   const submit = () => {
     const next = Number(value)
-    if (!/^d+$/.test(value.trim()) || next < 5 || next > 480) {
+    if (!/^\d+$/.test(value.trim()) || next < 5 || next > 480) {
       setError('Escribí una duración entre 5 y 480 minutos.')
       return
     }
