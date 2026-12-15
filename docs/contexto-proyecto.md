@@ -350,13 +350,19 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 18 (15/12/2026):** abrir la historia clínica de un paciente queda en la auditoría, una vez por rato de 30 minutos. La ficha muestra la HC cronológica con evoluciones, adendas y cambios de estado. Dirección filtra la auditoría por persona y por paciente ([ADR 0016](decisiones/0016-hc-cronologica-y-auditoria-de-lectura.md)).
 
-**Para arrancar la semana 19** (documentos: subir, ver y anular)
+**Para arrancar la semana 19** (documentos: subir, ver y anular). Plan aprobado el 15/12/2026; se empieza por la migración y los tests.
 
-0. Leer los comentarios del equipo de IPL en el informe de avance (Claude Docs: https://claude.ai/artifact/KT4zQ3NDi4rCea45wdrVjd). Prueban en el celular Lucas y Cristian (decidido el 15/12/2026).
-1. Documentos del paciente en almacenamiento privado, con enlaces firmados de corta duración (flujo 24). Tipos por defecto, decididos el 15/12/2026: Estudio, Consentimiento, Orden médica, Informe y Otro. Cada institución los cambia, y cada tipo dice si forma parte de la HC.
-2. Los documentos de la HC entran en la línea de tiempo por la fecha del documento, no por la de carga (flujo 10).
-3. Pendiente del ADR 0016, a resolver antes de usar Ronda con pacientes reales: que la HC de otros se lea solo con una función que registra la lectura. Hoy una lectura por fuera de la pantalla no queda registrada.
-4. Si no se hizo al cerrar la semana 18: aplicar la migración en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`).
+0. Leer los comentarios del equipo de IPL en el informe de avance (Claude Docs: https://claude.ai/artifact/KT4zQ3NDi4rCea45wdrVjd). Prueban en el celular Lucas y Cristian.
+1. **Decisiones del 15/12/2026:**
+   - Tipos por defecto de cada institución: Estudio, Consentimiento, Orden médica, Informe y Otro. **Los cinco forman parte de la HC.** Administración y Recepción ven documentos solo si la institución crea un tipo administrativo.
+   - Recepción sube y ve solo los administrativos y anula solo lo que subió. Coordinación hace lo mismo que Dirección, salvo configurar los tipos. Anulan quien subió y Dirección (flujo 24). Enfermería, con Internación.
+   - Abrir un documento de la HC pasa por una **Edge Function** (la primera del proyecto): controla el permiso, registra en `audit_log` y recién ahí firma un enlace que vence en minutos. Las políticas del bucket no dejan bajar archivos de la HC directamente, así que no se puede abrir uno sin que quede registrado. Los administrativos se pueden firmar desde la pantalla.
+2. **Base:** `document_type` por institución (nombre, "forma parte de la HC"; cambiar esa opción solo Dirección y auditado) y `patient_document` (fecha del papel no futura, título, ruta, nombre original, tipo de archivo, tamaño, subido por y el, anulado con motivo). Claves compuestas, RLS, borrado lógico.
+3. **Storage:** bucket privado `patient-documents` por migración, PDF o imagen hasta 10 MB, ruta `{institution_id}/{patient_id}/{document_id}`. Políticas del bucket en la base, también entre instituciones.
+4. **Subir:** primero el archivo y después `register_patient_document()`, que verifica que el objeto exista y lo haya subido la misma persona. En el celular, el botón deja elegir cámara o galería.
+5. **Pantallas:** panel Documentos en la ficha (anulados tachados; "Hay N documentos de la HC que tu rol no puede ver"); los de la HC en la línea de tiempo por la fecha del papel; Configuración → Tipos de documento (Dirección).
+6. Tests pgTAP (incluido el bucket entre instituciones), Vitest, ADR 0017, plan y CLAUDE.md. Al cerrar, aplicar la migración y desplegar la Edge Function en `ronda-dev-2`.
+7. Sigue pendiente del ADR 0016, antes de usar datos reales: que la HC de otros se lea solo con una función que registra la lectura.
 
 **Quedó para más adelante**
 
