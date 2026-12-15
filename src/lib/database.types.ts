@@ -397,14 +397,14 @@ isOneToOne: false
                   ]
                 },"institution_setting": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"day_close_time": string,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"no_show_correction_days": number,"updated_at": string | null,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"day_close_time": string,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"no_show_correction_days": number,"record_view_audit_minutes": number,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"no_show_correction_days"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"no_show_correction_days"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -825,6 +825,11 @@ isOneToOne: false
 "advance_appointment":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_step": string,"p_via"?: string }; Returns: boolean
                            },
+"audit_people":
+{ Args: { "p_institution_id": string }; Returns: {
+              "user_id": string,"user_name": string
+            }[]
+                           },
 "cancel_appointment":
 { Args: { "p_appointment_id": string,"p_by_institution": boolean,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
@@ -895,6 +900,9 @@ isOneToOne: false
 { Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
               "end_time": string,"ends_at": string,"site_id": string,"site_name": string,"slot_date": string,"start_time": string,"starts_at": string
             }[]
+                           },
+"record_clinical_record_view":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: boolean
                            },
 "remove_agenda_block":
 { Args: { "p_block_id": string,"p_institution_id": string }; Returns: boolean

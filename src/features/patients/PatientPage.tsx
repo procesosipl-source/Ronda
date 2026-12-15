@@ -113,6 +113,12 @@ export function PatientPage() {
       <p className="mt-1 text-ink-2">
         {documentTypeLabel(p.document_type)} {p.document_number} · {ageOn(p.birth_date, todayInMendoza())} años
       </p>
+      {/* La auditoría la lee solo Dirección (RLS); el enlace solo la acerca. */}
+      {current.roles.some((role) => role.code === 'director') && (
+        <Link to={`/auditoria?paciente=${p.id}`} className="mt-1 inline-block text-[0.84rem] font-semibold text-primary hover:underline">
+          Ver en la auditoría quién abrió su historia clínica
+        </Link>
+      )}
 
       {notice !== null && (
         <div className="mt-3">

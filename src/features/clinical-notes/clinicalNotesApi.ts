@@ -12,7 +12,7 @@ function toError(error: { code?: string; message: string }, fallback: string): C
 }
 
 const noteColumns =
-  'id, patient_id, professional_id, appointment_id, session_date, body, origin, signed_at, signed_professional_name, signed_discipline_name, signed_license_kind, signed_license_province, signed_license_number, content_hash, signed_by, created_at, created_by'
+  'id, patient_id, professional_id, appointment_id, session_date, body, origin, signed_at, signed_professional_name, signed_discipline_name, signed_license_kind, signed_license_province, signed_license_number, content_hash, signed_by, created_at, created_by, professional:professional(discipline:discipline(code))'
 
 /** Evoluciones del paciente que la persona puede ver: las firmadas (si lee la HC) y sus borradores. */
 export async function listPatientNotes(institutionId: string, patientId: string) {
@@ -129,6 +129,17 @@ export async function openPatientRecord(institutionId: string, patientId: string
   if (row?.access === 'full') return { access: 'full' }
   if (row?.access === 'own_notes') return { access: 'own_notes', displayName: row.display_name }
   return { access: 'denied' }
+}
+
+/**
+ * Registra en la auditoría que la persona abrió la historia clínica del paciente (ADR 0016).
+ * Devuelve false si no puede verla: la base lo registra como acceso denegado.
+ * Si la volvió a abrir hace poco, la base no lo repite.
+ */
+export async function recordRecordView(institutionId: string, patientId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('record_clinical_record_view', { p_institution_id: institutionId, p_patient_id: patientId })
+  if (error !== null) throw new ClinicalNoteError(`No pudimos abrir la historia clínica. ${connectionError}`)
+  return data
 }
 
 /** Pacientes que la persona atendió y ya no integra su equipo: los de las evoluciones que firmó. */

@@ -348,19 +348,15 @@ Diferenciales comerciales: pacientes ilimitados desde el plan más barato, preci
 
 - **Semana 17 (09/12/2026):** adendas con borrador y firma, solo del autor de la evolución. Quien deja el equipo tratante ve solo lo que firmó y lo puede seguir corrigiendo. Abrir la ficha de un paciente ajeno queda como acceso denegado ([ADR 0015](decisiones/0015-adendas-y-quien-ve-la-hc.md)).
 
-**Para arrancar la semana 18** (historia clínica cronológica y auditoría de lectura)
+- **Semana 18 (15/12/2026):** abrir la historia clínica de un paciente queda en la auditoría, una vez por rato de 30 minutos. La ficha muestra la HC cronológica con evoluciones, adendas y cambios de estado. Dirección filtra la auditoría por persona y por paciente ([ADR 0016](decisiones/0016-hc-cronologica-y-auditoria-de-lectura.md)).
 
-0. Leer los comentarios que dejó el equipo de IPL en el informe de avance (semanas 12 a 17, armado el 09/12/2026, en Claude Docs: https://claude.ai/artifact/KT4zQ3NDi4rCea45wdrVjd). Ahí están las tres decisiones que se le pidieron al equipo:
-   - qué cuenta como "leyó la HC" (propuesta: abrir el panel de evoluciones de un paciente);
-   - los tipos de documento de entrada (propuesta: estudio, consentimiento, orden médica, informe y otro);
-   - quién de IPL prueba en el celular.
+**Para arrancar la semana 19** (documentos: subir, ver y anular)
 
-   Si todavía no contestaron, preguntarle al usuario antes de decidir.
-1. Auditoría de lectura: ver evoluciones queda en `audit_log`. Pendiente desde la semana 16 e imprescindible antes de usar Ronda con pacientes reales. Decidir cuándo cuenta como "ver": abrir la ficha, o abrir cada evolución.
-2. Historia clínica cronológica: evoluciones y adendas en una sola línea de tiempo, con los cambios de estado del paciente. Más adelante, los documentos de la HC (semana 19).
-3. Pantalla de Auditoría para Dirección: filtrar por paciente y por persona.
-4. Ajustes de Panel, Mi día y Sala de espera con lo que encuentren las pruebas en IPL.
-5. Al terminar la semana, aplicar la migración nueva en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`).
+0. Leer los comentarios del equipo de IPL en el informe de avance (Claude Docs: https://claude.ai/artifact/KT4zQ3NDi4rCea45wdrVjd). Prueban en el celular Lucas y Cristian (decidido el 15/12/2026).
+1. Documentos del paciente en almacenamiento privado, con enlaces firmados de corta duración (flujo 24). Tipos por defecto, decididos el 15/12/2026: Estudio, Consentimiento, Orden médica, Informe y Otro. Cada institución los cambia, y cada tipo dice si forma parte de la HC.
+2. Los documentos de la HC entran en la línea de tiempo por la fecha del documento, no por la de carga (flujo 10).
+3. Pendiente del ADR 0016, a resolver antes de usar Ronda con pacientes reales: que la HC de otros se lea solo con una función que registra la lectura. Hoy una lectura por fuera de la pantalla no queda registrada.
+4. Si no se hizo al cerrar la semana 18: aplicar la migración en `ronda-dev-2` con `npx supabase db push` (sin `--include-seed`).
 
 **Quedó para más adelante**
 

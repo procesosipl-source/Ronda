@@ -5,21 +5,26 @@ import { Notice, tertiaryButtonClass } from '../../components/Notice'
 import { Panel, secondaryButtonClass } from '../../components/Panel'
 import { useAuth } from '../auth/authContext'
 import { useInstitution } from '../institutions/institutionContext'
-import { formatLicense } from '../professionals/professionalRules'
+import { getStatusHistory } from '../patients/patientsApi'
+import { disciplineColorClass, formatLicense } from '../professionals/professionalRules'
 import { listCareTeam } from '../professionals/professionalsApi'
 import { getMyProfessional } from '../schedule/agendaApi'
 import { formatLongDay, mendozaDateTime } from '../schedule/agendaRules'
-import { discardDraft, listPatientAddenda, listPatientNotes, type ClinicalNote, type ClinicalNoteAddendum } from './clinicalNotesApi'
-import { addendaByNote, clinicalReaderRoles, shortHash, sortNotes } from './clinicalNoteRules'
+import { discardDraft, listPatientAddenda, listPatientNotes, recordRecordView, type ClinicalNote, type ClinicalNoteAddendum } from './clinicalNotesApi'
+import { addendaByNote, buildTimeline, clinicalReaderRoles, firstOfTimeline, shortHash, sortNotes, timelineDisciplines, timelineSize } from './clinicalNoteRules'
 import { NoteEditor } from './NoteEditor'
 
-const shownAtFirst = 5
+/** Registros de la HC que se ven al abrirla; el resto, con "Ver toda la historia clínica". */
+const shownAtFirst = 10
 
 type Editing = { kind: 'note'; note: ClinicalNote | null } | { kind: 'addendum'; note: ClinicalNote; draft: ClinicalNoteAddendum | null }
 
+type StatusChange = Awaited<ReturnType<typeof getStatusHistory>>[number] & { date: string }
+
 /**
- * Evoluciones del paciente (flujo 08, ADR 0014 y 0015): las firmadas, que no cambian más, con sus adendas debajo,
- * y los borradores propios. La base decide qué ve cada uno; acá solo se muestra.
+ * Historia clínica del paciente (flujos 08 y 10, ADR 0014 a 0016): una sola línea de tiempo con las evoluciones firmadas,
+ * que no cambian más, sus adendas debajo y los cambios de estado. Los borradores propios van aparte, arriba.
+ * Al abrirla se registra en la auditoría; recién después se cargan los registros. La base decide qué ve cada uno.
  * `ownOnly`: quien dejó el equipo tratante ve solo las que firmó.
  */
 export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: string; ownOnly?: boolean }) {
@@ -31,16 +36,32 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
   const [editing, setEditing] = useState<Editing | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
+  const [discipline, setDiscipline] = useState<string | null>(null)
+
+  // Primero se registra que la abrió (ADR 0016). Cada vez que se abre el panel se vuelve a pedir: la base no repite el registro si fue hace poco.
+  const view = useQuery({
+    queryKey: ['clinical-record-view', current.id, patientId],
+    enabled: reads,
+    queryFn: () => recordRecordView(current.id, patientId),
+    staleTime: Infinity,
+    gcTime: 0,
+  })
+  const allowed = view.data === true
 
   const notes = useQuery({
     queryKey: ['clinical-notes', current.id, patientId],
-    enabled: reads,
+    enabled: allowed,
     queryFn: () => listPatientNotes(current.id, patientId),
   })
   const addenda = useQuery({
     queryKey: ['clinical-note-addenda', current.id, patientId],
-    enabled: reads,
+    enabled: allowed,
     queryFn: () => listPatientAddenda(current.id, patientId),
+  })
+  const history = useQuery({
+    queryKey: ['patient-history', current.id, patientId],
+    enabled: allowed && !ownOnly,
+    queryFn: () => getStatusHistory(current.id, patientId),
   })
   const mine = useQuery({
     queryKey: ['my-professional', current.id, userId],
@@ -63,14 +84,20 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
 
   // Escribe quien integra hoy el equipo tratante (la base lo vuelve a controlar).
   const canWrite = !ownOnly && mine.data != null && (team.data ?? []).some((m) => m.valid_to === null && m.professional?.id === mine.data?.id)
-  const sorted = sortNotes(notes.data ?? [])
-  const visible = showAll ? sorted : sorted.slice(0, shownAtFirst)
+  const allNotes = notes.data ?? []
+  const drafts = sortNotes(allNotes.filter((n) => n.signed_at === null))
+  const changes: StatusChange[] = ownOnly ? [] : (history.data ?? []).map((c) => ({ ...c, date: mendozaDateTime(c.changed_at).date }))
+  const disciplines = timelineDisciplines(allNotes)
+  const timeline = buildTimeline(allNotes, changes, discipline !== null && disciplines.includes(discipline) ? discipline : null)
+  const total = timelineSize(timeline)
+  const visible = showAll ? timeline : firstOfTimeline(timeline, shownAtFirst)
   const byNote = addendaByNote(addenda.data ?? [])
-  const error = notes.error ?? addenda.error
+  const error = view.error ?? notes.error ?? addenda.error ?? history.error
+  const loading = view.isPending || notes.isPending || addenda.isPending || (!ownOnly && history.isPending)
 
   return (
     <Panel
-      title="Evoluciones"
+      title="Historia clínica"
       action={
         canWrite ? (
           <button type="button" onClick={() => setEditing({ kind: 'note', note: null })} className={secondaryButtonClass}>
@@ -86,35 +113,85 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
       )}
       {error !== null ? (
         <Notice tone="danger">{error.message}</Notice>
-      ) : notes.isPending || addenda.isPending ? (
+      ) : view.data === false ? (
+        <Notice tone="danger">No podés ver la historia clínica de este paciente. El intento quedó registrado en la auditoría.</Notice>
+      ) : loading ? (
         <p role="status" className="text-ink-3">
           Cargando…
         </p>
-      ) : sorted.length === 0 ? (
-        <p className="text-ink-2">{canWrite ? 'Todavía no hay evoluciones. Escribí la primera con "Nueva evolución".' : 'Todavía no hay evoluciones firmadas.'}</p>
       ) : (
-        <div className="flex flex-col gap-3">
-          <ul className="flex flex-col gap-3">
-            {visible.map((n) => (
-              <li key={n.id}>
-                {n.signed_at === null ? (
+        <div className="flex flex-col gap-4">
+          {drafts.length > 0 && (
+            <ul className="flex flex-col gap-2" aria-label="Tus borradores">
+              {drafts.map((n) => (
+                <li key={n.id}>
                   <DraftCard note={n} orphaned={ownOnly} onContinue={() => setEditing({ kind: 'note', note: n })} onDiscarded={setMessage} />
-                ) : (
-                  <SignedCard
-                    note={n}
-                    addenda={byNote.get(n.id)?.signed ?? []}
-                    draft={byNote.get(n.id)?.draft ?? null}
-                    // Agrega adendas solo quien firmó la evolución, aunque ya no integre el equipo (la base lo vuelve a controlar).
-                    onAddendum={isProfessional && n.signed_by === userId ? (draft) => setEditing({ kind: 'addendum', note: n, draft }) : undefined}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-          {sorted.length > shownAtFirst && (
-            <button type="button" onClick={() => setShowAll(!showAll)} className="self-start text-[0.88rem] font-semibold text-primary hover:underline">
-              {showAll ? 'Ver menos' : `Ver las ${sorted.length} evoluciones`}
-            </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {disciplines.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por disciplina">
+              {[null, ...disciplines].map((d) => {
+                const active = discipline === d
+                return (
+                  <button
+                    key={d ?? 'todo'}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setDiscipline(d)
+                      setShowAll(false)
+                    }}
+                    className={`h-9 rounded-control border px-3 text-[0.88rem] font-semibold ${active ? 'border-primary bg-primary-soft text-primary' : 'border-line bg-surface hover:bg-sunk'}`}
+                  >
+                    {d ?? 'Todo'}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {total === 0 ? (
+            <p className="text-ink-2">
+              {canWrite ? 'Todavía no hay evoluciones. Escribí la primera con "Nueva evolución".' : 'Todavía no hay registros en la historia clínica.'}
+            </p>
+          ) : (
+            <>
+              <p className="text-[0.78rem] text-ink-3">Las evoluciones firmadas no se pueden editar. Las correcciones se agregan como adenda y quedan a la vista.</p>
+              {visible.map((day) => (
+                <section key={day.date} aria-label={dayLabel(day.date)}>
+                  <h3 className="mb-1 text-[0.84rem] font-medium text-ink-3">{dayLabel(day.date)}</h3>
+                  <ul className="flex flex-col">
+                    {day.items.map((item) =>
+                      item.kind === 'note' ? (
+                        <li key={item.note.id} className="border-b border-line py-3 last:border-b-0">
+                          <SignedCard
+                            note={item.note}
+                            addenda={byNote.get(item.note.id)?.signed ?? []}
+                            draft={byNote.get(item.note.id)?.draft ?? null}
+                            // Agrega adendas solo quien firmó la evolución, aunque ya no integre el equipo (la base lo vuelve a controlar).
+                            onAddendum={
+                              isProfessional && item.note.signed_by === userId ? (draft) => setEditing({ kind: 'addendum', note: item.note, draft }) : undefined
+                            }
+                          />
+                        </li>
+                      ) : (
+                        <li key={item.change.id} className="border-b border-line py-3 last:border-b-0">
+                          <StatusEntry change={item.change} />
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </section>
+              ))}
+              {total > shownAtFirst && (
+                <button type="button" onClick={() => setShowAll(!showAll)} className="self-start text-[0.88rem] font-semibold text-primary hover:underline">
+                  {showAll ? 'Ver menos' : `Ver toda la historia clínica (${total} registros)`}
+                </button>
+              )}
+            </>
           )}
         </div>
       )}
@@ -234,60 +311,83 @@ function SignedCard(props: {
   const { note } = props
   const signed = mendozaDateTime(note.signed_at as string)
   return (
-    <article className="border-b border-line pb-3 last:border-b-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-semibold">
-            {formatLongDay(note.session_date)}
-            {note.appointment_id === null && <span className="ml-2 text-[0.8rem] font-normal text-ink-3">Registro sin turno</span>}
-          </p>
-          <p className="text-[0.84rem] text-ink-2">{signer(note)}</p>
+    <article className="grid grid-cols-[4px_1fr] gap-3">
+      <span aria-hidden="true" className={`rounded-sm ${disciplineColorClass(note.professional?.discipline?.code)}`} />
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="font-semibold">{note.appointment_id === null ? 'Registro sin turno' : 'Sesión'}</p>
+            <p className="text-[0.84rem] text-ink-2">{signer(note)}</p>
+          </div>
+          {props.onAddendum !== undefined && props.draft === null && (
+            <button type="button" onClick={() => props.onAddendum?.(null)} className="text-[0.84rem] font-semibold text-primary hover:underline">
+              Agregar adenda
+            </button>
+          )}
         </div>
-        {props.onAddendum !== undefined && props.draft === null && (
-          <button type="button" onClick={() => props.onAddendum?.(null)} className="text-[0.84rem] font-semibold text-primary hover:underline">
-            Agregar adenda
-          </button>
+        <p className="mt-2 max-w-[72ch] font-clinical text-[1.02rem] leading-relaxed whitespace-pre-wrap">{note.body}</p>
+        <p className="mt-2 text-[0.78rem] text-ink-3">
+          Firmada el {formatLongDay(signed.date).toLowerCase()} a las {signed.time} · huella {shortHash(note.content_hash)}
+        </p>
+
+        {(props.addenda.length > 0 || props.draft !== null) && (
+          <ul className="mt-3 flex flex-col gap-2">
+            {props.addenda.map((a) => {
+              const at = mendozaDateTime(a.signed_at as string)
+              return (
+                <li key={a.id} className="rounded-control border-l-[3px] border-primary bg-sunk px-3 py-2">
+                  <p className="text-[0.84rem] font-semibold">
+                    Adenda del {formatLongDay(at.date).toLowerCase()} a las {at.time}
+                  </p>
+                  <p className="mt-1 font-clinical text-[0.98rem] whitespace-pre-wrap">{a.body}</p>
+                  <p className="mt-1 text-[0.78rem] text-ink-3">
+                    {signer(a)} · huella {shortHash(a.content_hash)}
+                  </p>
+                </li>
+              )
+            })}
+            {props.draft !== null && (
+              <li className="rounded-control border border-dashed border-line bg-sunk px-3 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[0.84rem] font-semibold">
+                    Adenda <span className="ml-1 rounded-full bg-warn-soft px-2 py-0.5 text-[0.75rem] text-warn">Borrador sin firmar</span>
+                  </p>
+                  {props.onAddendum !== undefined && (
+                    <button type="button" onClick={() => props.onAddendum?.(props.draft)} className="text-[0.84rem] font-semibold text-primary hover:underline">
+                      Continuar
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1 line-clamp-2 text-[0.88rem] whitespace-pre-wrap text-ink-2">{props.draft.body}</p>
+                <p className="mt-1 text-[0.78rem] text-ink-3">Solo lo ves vos hasta que la firmes.</p>
+              </li>
+            )}
+          </ul>
         )}
       </div>
-      <p className="mt-2 text-[0.94rem] whitespace-pre-wrap">{note.body}</p>
-      <p className="mt-2 text-[0.78rem] text-ink-3">
-        Firmada el {formatLongDay(signed.date).toLowerCase()} a las {signed.time} · huella {shortHash(note.content_hash)}
-      </p>
+    </article>
+  )
+}
 
-      {(props.addenda.length > 0 || props.draft !== null) && (
-        <ul className="mt-3 flex flex-col gap-2">
-          {props.addenda.map((a) => {
-            const at = mendozaDateTime(a.signed_at as string)
-            return (
-              <li key={a.id} className="rounded-control border-l-[3px] border-primary bg-sunk px-3 py-2">
-                <p className="text-[0.84rem] font-semibold">
-                  Adenda del {formatLongDay(at.date).toLowerCase()} a las {at.time}
-                </p>
-                <p className="mt-1 text-[0.9rem] whitespace-pre-wrap">{a.body}</p>
-                <p className="mt-1 text-[0.78rem] text-ink-3">
-                  {signer(a)} · huella {shortHash(a.content_hash)}
-                </p>
-              </li>
-            )
-          })}
-          {props.draft !== null && (
-            <li className="rounded-control border border-dashed border-line bg-sunk px-3 py-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[0.84rem] font-semibold">
-                  Adenda <span className="ml-1 rounded-full bg-warn-soft px-2 py-0.5 text-[0.75rem] text-warn">Borrador sin firmar</span>
-                </p>
-                {props.onAddendum !== undefined && (
-                  <button type="button" onClick={() => props.onAddendum?.(props.draft)} className="text-[0.84rem] font-semibold text-primary hover:underline">
-                    Continuar
-                  </button>
-                )}
-              </div>
-              <p className="mt-1 line-clamp-2 text-[0.88rem] whitespace-pre-wrap text-ink-2">{props.draft.body}</p>
-              <p className="mt-1 text-[0.78rem] text-ink-3">Solo lo ves vos hasta que la firmes.</p>
-            </li>
-          )}
-        </ul>
-      )}
+/** "Lunes 10 de febrero", con el año si no es el actual. */
+function dayLabel(date: string): string {
+  const year = date.slice(0, 4)
+  return year === mendozaDateTime(new Date().toISOString()).date.slice(0, 4) ? formatLongDay(date) : `${formatLongDay(date)} de ${year}`
+}
+
+/** Cambio de estado del paciente dentro de la línea de tiempo. */
+function StatusEntry({ change }: { change: StatusChange }) {
+  return (
+    <article className="grid grid-cols-[4px_1fr] gap-3">
+      <span aria-hidden="true" className="rounded-sm bg-line" />
+      <div>
+        <p className="text-[0.9rem]">
+          <span className="font-semibold">Cambio de estado:</span> {change.from_status?.name ?? 'Alta del paciente'} → <span className="font-semibold">{change.to_status?.name}</span>
+        </p>
+        <p className="mt-0.5 text-[0.84rem] text-ink-2">
+          {change.reason} · {change.changer?.full_name ?? 'Sistema'} a las {mendozaDateTime(change.changed_at).time}
+        </p>
+      </div>
     </article>
   )
 }

@@ -81,3 +81,83 @@ export function addendaByNote<T extends AddendumLike>(addenda: readonly T[]): Ma
 export function shortHash(hash: string | null): string {
   return hash === null ? '' : hash.slice(0, 12)
 }
+
+// ---------------------------------------------------------------------------
+// Historia clínica cronológica (flujo 10, ADR 0016)
+// ---------------------------------------------------------------------------
+
+/** Lo mínimo de una evolución firmada que usa la línea de tiempo. */
+export interface TimelineNoteLike {
+  session_date: string
+  signed_at: string | null
+  signed_discipline_name: string | null
+}
+
+/** Lo mínimo de un cambio de estado del paciente. `date` es el día en Mendoza. */
+export interface TimelineStatusLike {
+  changed_at: string
+  date: string
+}
+
+export type TimelineItem<N, S> = { kind: 'note'; note: N } | { kind: 'status'; change: S }
+
+export interface TimelineDay<N, S> {
+  date: string
+  items: TimelineItem<N, S>[]
+}
+
+/**
+ * Evoluciones firmadas y cambios de estado en una sola línea de tiempo, por día (el más nuevo arriba).
+ * La evolución va en el día de la sesión, no en el de la firma. Dentro de un día, lo más nuevo arriba.
+ * Con una disciplina elegida, solo sus evoluciones: el filtro es de presentación, no cambia qué se puede ver.
+ * Los borradores no forman parte de la historia clínica: no entran.
+ */
+export function buildTimeline<N extends TimelineNoteLike, S extends TimelineStatusLike>(
+  notes: readonly N[],
+  changes: readonly S[],
+  discipline: string | null = null,
+): TimelineDay<N, S>[] {
+  const entries: { date: string; at: string; item: TimelineItem<N, S> }[] = []
+  for (const note of notes) {
+    if (note.signed_at === null) continue
+    if (discipline !== null && note.signed_discipline_name !== discipline) continue
+    entries.push({ date: note.session_date, at: note.signed_at, item: { kind: 'note', note } })
+  }
+  if (discipline === null) {
+    for (const change of changes) entries.push({ date: change.date, at: change.changed_at, item: { kind: 'status', change } })
+  }
+  entries.sort((a, b) => (a.date !== b.date ? b.date.localeCompare(a.date) : b.at.localeCompare(a.at)))
+
+  const days: TimelineDay<N, S>[] = []
+  for (const entry of entries) {
+    const last = days[days.length - 1]
+    if (last !== undefined && last.date === entry.date) last.items.push(entry.item)
+    else days.push({ date: entry.date, items: [entry.item] })
+  }
+  return days
+}
+
+/** Los primeros `max` registros de la línea de tiempo, agrupados por día como antes. */
+export function firstOfTimeline<N, S>(days: readonly TimelineDay<N, S>[], max: number): TimelineDay<N, S>[] {
+  const result: TimelineDay<N, S>[] = []
+  let count = 0
+  for (const day of days) {
+    if (count >= max) break
+    const items = day.items.slice(0, max - count)
+    result.push({ date: day.date, items })
+    count += items.length
+  }
+  return result
+}
+
+/** Cuántos registros tiene la línea de tiempo. */
+export function timelineSize(days: readonly TimelineDay<unknown, unknown>[]): number {
+  return days.reduce((sum, day) => sum + day.items.length, 0)
+}
+
+/** Disciplinas de las evoluciones firmadas, para filtrar. En orden alfabético. */
+export function timelineDisciplines(notes: readonly TimelineNoteLike[]): string[] {
+  const names = new Set<string>()
+  for (const note of notes) if (note.signed_at !== null && note.signed_discipline_name !== null) names.add(note.signed_discipline_name)
+  return [...names].sort((a, b) => a.localeCompare(b, 'es'))
+}

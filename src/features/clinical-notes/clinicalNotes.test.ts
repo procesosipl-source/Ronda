@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { addendaByNote, addendumSchema, noteSchema, pendingNotes, shortHash, sortNotes } from './clinicalNoteRules'
+import {
+  addendaByNote,
+  addendumSchema,
+  buildTimeline,
+  firstOfTimeline,
+  noteSchema,
+  pendingNotes,
+  shortHash,
+  sortNotes,
+  timelineDisciplines,
+  timelineSize,
+} from './clinicalNoteRules'
 
 describe('pendingNotes', () => {
   const attended = [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }]
@@ -67,5 +78,56 @@ describe('addendumSchema', () => {
     const result = addendumSchema.safeParse({ body: '   ' })
     expect(result.success).toBe(false)
     expect(result.error?.issues[0]?.message).toBe('Escribí la adenda antes de guardar.')
+  })
+})
+describe('historia clínica cronológica', () => {
+  const note = (id: string, session_date: string, signed_at: string | null, signed_discipline_name: string | null = 'Psicología') => ({
+    id,
+    session_date,
+    signed_at,
+    signed_discipline_name,
+  })
+  const change = (id: string, date: string, changed_at: string) => ({ id, date, changed_at })
+
+  const notes = [
+    note('n1', '2027-02-10', '2027-02-10T15:00:00Z'),
+    note('n2', '2027-02-12', '2027-02-13T12:00:00Z', 'Psiquiatría'),
+    note('borrador', '2027-02-14', null),
+    note('n3', '2027-02-10', '2027-02-10T18:00:00Z'),
+  ]
+  const changes = [change('s1', '2027-02-10', '2027-02-10T16:00:00Z'), change('s2', '2027-02-01', '2027-02-01T12:00:00Z')]
+
+  it('ordena por día, el más nuevo arriba, y dentro del día lo más nuevo primero', () => {
+    const days = buildTimeline(notes, changes)
+    expect(days.map((d) => d.date)).toEqual(['2027-02-12', '2027-02-10', '2027-02-01'])
+    expect(days[1]?.items.map((i) => (i.kind === 'note' ? i.note.id : i.change.id))).toEqual(['n3', 's1', 'n1'])
+  })
+
+  it('pone la evolución en el día de la sesión aunque se haya firmado después', () => {
+    expect(buildTimeline(notes, [])[0]).toEqual({ date: '2027-02-12', items: [{ kind: 'note', note: notes[1] }] })
+  })
+
+  it('deja afuera los borradores', () => {
+    const ids = buildTimeline(notes, changes).flatMap((d) => d.items.map((i) => (i.kind === 'note' ? i.note.id : i.change.id)))
+    expect(ids).not.toContain('borrador')
+    expect(timelineSize(buildTimeline(notes, changes))).toBe(5)
+  })
+
+  it('con una disciplina elegida muestra solo sus evoluciones, sin los cambios de estado', () => {
+    const days = buildTimeline(notes, changes, 'Psiquiatría')
+    expect(days).toEqual([{ date: '2027-02-12', items: [{ kind: 'note', note: notes[1] }] }])
+  })
+
+  it('lista las disciplinas de las evoluciones firmadas', () => {
+    expect(timelineDisciplines([...notes, note('n4', '2027-02-15', null, 'Nutrición')])).toEqual(['Psicología', 'Psiquiatría'])
+  })
+
+  it('recorta a los primeros registros, agrupados por día', () => {
+    const first = firstOfTimeline(buildTimeline(notes, changes), 3)
+    expect(first.map((d) => [d.date, d.items.length])).toEqual([
+      ['2027-02-12', 1],
+      ['2027-02-10', 2],
+    ])
+    expect(timelineSize(firstOfTimeline(buildTimeline(notes, changes), 10))).toBe(5)
   })
 })

@@ -1,12 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Notice } from '../../components/Notice'
 import { formatDateTime } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
 import { useInstitution } from '../institutions/institutionContext'
+import { getPatient, searchPatients } from '../patients/patientsApi'
+import { displayName, listName } from '../patients/patientRules'
+import { auditPageSize, listAuditLog, listAuditPeople } from './auditApi'
+import { detailText } from './auditRules'
 import { roleNames } from './roleNames'
-
-const pageSize = 50
 
 /**
  * Auditoría de la institución activa (flujo 22). Solo la lee Dirección: lo garantiza RLS en la base.
@@ -30,8 +33,20 @@ export function AuditPage() {
 
 function AuditLog() {
   const { current } = useInstitution()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [actionId, setActionId] = useState<string>('')
   const [page, setPage] = useState(0)
+  // Paciente y persona van en la dirección, para poder llegar desde la ficha del paciente.
+  const patientId = searchParams.get('paciente') ?? ''
+  const userId = searchParams.get('persona') ?? ''
+
+  function setParam(key: 'paciente' | 'persona', value: string) {
+    const next = new URLSearchParams(searchParams)
+    if (value === '') next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
+    setPage(0)
+  }
 
   const actions = useQuery({
     queryKey: ['audit-actions'],
@@ -41,26 +56,25 @@ function AuditLog() {
       return data
     },
   })
+  const people = useQuery({
+    queryKey: ['audit-people', current.id],
+    queryFn: () => listAuditPeople(current.id),
+  })
+  const patient = useQuery({
+    queryKey: ['patient', current.id, patientId],
+    enabled: patientId !== '',
+    queryFn: () => getPatient(current.id, patientId),
+  })
 
   const log = useQuery({
-    queryKey: ['audit-log', current.id, actionId, page],
+    queryKey: ['audit-log', current.id, actionId, userId, patientId, page],
     placeholderData: keepPreviousData,
-    queryFn: async () => {
-      let query = supabase
-        .from('audit_log')
-        .select('id, occurred_at, user_name, role_codes, details, action:audit_action(code, name)', { count: 'exact' })
-        .eq('institution_id', current.id)
-        .order('occurred_at', { ascending: false })
-        .range(page * pageSize, page * pageSize + pageSize - 1)
-      if (actionId !== '') query = query.eq('action_id', actionId)
-      const { data, error, count } = await query
-      if (error !== null) throw error
-      return { rows: data, total: count ?? 0 }
-    },
+    queryFn: () => listAuditLog(current.id, { actionId, userId, patientId }, page),
   })
 
   const total = log.data?.total ?? 0
-  const lastPage = Math.max(0, Math.ceil(total / pageSize) - 1)
+  const lastPage = Math.max(0, Math.ceil(total / auditPageSize) - 1)
+  const filtered = actionId !== '' || userId !== '' || patientId !== ''
 
   return (
     <section>
@@ -76,7 +90,7 @@ function AuditLog() {
               setActionId(event.target.value)
               setPage(0)
             }}
-            className="h-9 rounded-control border border-line bg-surface px-2 text-[0.88rem] text-ink"
+            className={selectClass}
           >
             <option value="">Todas</option>
             {actions.data?.map((action) => (
@@ -86,6 +100,29 @@ function AuditLog() {
             ))}
           </select>
         </label>
+        <label className="flex items-center gap-2 text-[0.84rem] text-ink-3">
+          Persona
+          <select value={userId} onChange={(event) => setParam('persona', event.target.value)} className={selectClass}>
+            <option value="">Todas</option>
+            {people.data?.map((person) => (
+              <option key={person.user_id} value={person.user_id}>
+                {person.user_name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {patientId === '' ? (
+          <PatientFilter onPick={(id) => setParam('paciente', id)} />
+        ) : (
+          <span className="flex h-9 items-center gap-2 rounded-control border border-primary bg-primary-soft px-3 text-[0.88rem] text-primary">
+            <span>
+              Paciente: <strong className="font-semibold">{patient.data != null ? displayName(patient.data) : '…'}</strong>
+            </span>
+            <button type="button" onClick={() => setParam('paciente', '')} className="font-semibold underline" aria-label="Quitar el filtro de paciente">
+              Quitar
+            </button>
+          </span>
+        )}
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-card border border-line bg-surface shadow-card">
@@ -99,7 +136,7 @@ function AuditLog() {
           </p>
         ) : log.data.rows.length === 0 ? (
           <p className="p-4 text-ink-2">
-            {actionId === '' ? 'Todavía no hay registros. Cada ingreso a la institución va a aparecer acá.' : 'No hay registros de esa acción. Probá con "Todas".'}
+            {filtered ? 'No hay registros con esos filtros. Probá sacando alguno.' : 'Todavía no hay registros. Cada ingreso a la institución va a aparecer acá.'}
           </p>
         ) : (
           <table className="w-full min-w-[640px] border-collapse text-left text-[0.9rem]">
@@ -118,10 +155,8 @@ function AuditLog() {
                   <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">{formatDateTime(row.occurred_at)}</td>
                   <td className="px-4 py-2.5">{row.user_name ?? 'Sistema'}</td>
                   <td className="px-4 py-2.5 text-ink-2">{roleNames(row.role_codes) || 'Sin rol en esta institución'}</td>
-                  <td className={`px-4 py-2.5 ${row.action?.code === 'access_denied' ? 'font-semibold text-danger' : ''}`}>
-                    {row.action?.name}
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-2">{detailText(row.details)}</td>
+                  <td className={`px-4 py-2.5 ${row.action?.code === 'access_denied' ? 'font-semibold text-danger' : ''}`}>{row.action?.name}</td>
+                  <td className="px-4 py-2.5 text-ink-2">{detailText(row.details, row.patientName)}</td>
                 </tr>
               ))}
             </tbody>
@@ -129,7 +164,7 @@ function AuditLog() {
         )}
       </div>
 
-      {total > pageSize && (
+      {total > auditPageSize && (
         <div className="mt-3 flex items-center justify-end gap-3 text-[0.84rem] text-ink-3">
           <span>
             Página {page + 1} de {lastPage + 1}
@@ -156,9 +191,52 @@ function AuditLog() {
   )
 }
 
-function detailText(details: unknown): string {
-  if (typeof details === 'object' && details !== null && 'reason' in details && typeof details.reason === 'string') {
-    return details.reason
-  }
-  return ''
+const selectClass = 'h-9 rounded-control border border-line bg-surface px-2 text-[0.88rem] text-ink'
+
+/** Buscar un paciente por nombre o documento para filtrar la auditoría. */
+function PatientFilter({ onPick }: { onPick: (patientId: string) => void }) {
+  const { current } = useInstitution()
+  const [text, setText] = useState('')
+  const query = text.trim()
+  const results = useQuery({
+    queryKey: ['patient-search', current.id, query],
+    enabled: query.length >= 2,
+    queryFn: () => searchPatients(current.id, query),
+  })
+  return (
+    <div className="relative">
+      <label className="flex items-center gap-2 text-[0.84rem] text-ink-3">
+        Paciente
+        <input
+          type="search"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Nombre o documento"
+          className="h-9 w-56 rounded-control border border-line bg-surface px-2 text-[0.88rem] text-ink"
+        />
+      </label>
+      {query.length >= 2 && results.data !== undefined && (
+        <ul className="absolute right-0 z-10 mt-1 max-h-72 w-72 overflow-y-auto rounded-control border border-line bg-surface shadow-card">
+          {results.data.length === 0 ? (
+            <li className="px-3 py-2 text-[0.84rem] text-ink-3">No encontramos pacientes con eso.</li>
+          ) : (
+            results.data.slice(0, 8).map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setText('')
+                    onPick(p.id)
+                  }}
+                  className="w-full px-3 py-2 text-left text-[0.88rem] hover:bg-sunk"
+                >
+                  {listName(p)} <span className="text-ink-3">· {p.document_number}</span>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  )
 }
