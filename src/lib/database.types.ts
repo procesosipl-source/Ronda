@@ -913,6 +913,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"price_list_item": {
+                  Row: {
+                    "amount": number,"closed_at": string | null,"closed_by": string | null,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"payer_id": string,"service_id": string,"valid_from": string,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"closed_at"?: string | null,"closed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"payer_id": string,"service_id": string,"valid_from": string,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"closed_at"?: string | null,"closed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"payer_id"?: string,"service_id"?: string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "price_list_item_closed_by_fkey"
+      columns: ["closed_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "price_list_item_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "price_list_item_institution_id_payer_id_fkey"
+      columns: ["institution_id","payer_id"]
+isOneToOne: false
+      referencedRelation: "payer"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "price_list_item_institution_id_service_id_fkey"
+      columns: ["institution_id","service_id"]
+isOneToOne: false
+      referencedRelation: "service"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
                 },"professional": {
                   Row: {
                     "appointment_minutes": number | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"discipline_id": string,"email": string | null,"first_name": string,"id": string,"institution_id": string,"last_name": string,"license_kind": string | null,"license_number": string | null,"license_province": string | null,"phone": string | null,"updated_at": string | null,"updated_by": string | null,"user_id": string | null
@@ -995,6 +1033,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "site"
       referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"service": {
+                  Row: {
+                    "code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"unit": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"unit": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"unit"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "service_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
     }
                   ]
                 },"session_type": {
@@ -1104,6 +1162,9 @@ isOneToOne: false
 "deactivate_member":
 { Args: { "p_institution_id": string,"p_reason": string,"p_user_id": string }; Returns: boolean
                            },
+"deactivate_service":
+{ Args: { "p_institution_id": string,"p_service_id": string }; Returns: boolean
+                           },
 "discard_clinical_note_addendum_draft":
 { Args: { "p_addendum_id": string,"p_institution_id": string }; Returns: boolean
                            },
@@ -1196,6 +1257,9 @@ isOneToOne: false
 "save_group_session":
 { Args: { "p_absent"?: (string)[],"p_activity_id": string,"p_institution_id": string,"p_observation": string,"p_present"?: (string)[],"p_session_date": string,"p_topic": string }; Returns: string
                            },
+"save_service":
+{ Args: { "p_code"?: string,"p_institution_id": string,"p_name": string,"p_service_id"?: string,"p_unit": string }; Returns: string
+                           },
 "search_patients":
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {
               "birth_date": string,"chosen_name": string,"document_number": string,"document_type": string,"first_name": string,"id": string,"last_name": string,"status_name": string
@@ -1212,6 +1276,9 @@ isOneToOne: false
                            },
 "set_patient_coverage":
 { Args: { "p_institution_id": string,"p_member_number": string,"p_patient_id": string,"p_payer_id": string,"p_valid_from": string }; Returns: boolean
+                           },
+"set_price":
+{ Args: { "p_amount": number,"p_institution_id": string,"p_payer_id": string,"p_service_id": string,"p_valid_from": string }; Returns: string
                            },
 "sign_clinical_note":
 { Args: { "p_body": string,"p_institution_id": string,"p_note_id": string }; Returns: boolean

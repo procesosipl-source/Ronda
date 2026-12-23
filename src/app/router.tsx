@@ -17,6 +17,7 @@ import { MyDayPage } from '../features/day-panel/MyDayPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { GroupPage } from '../features/groups/GroupPage'
 import { GroupsPage } from '../features/groups/GroupsPage'
+import { ServicesPage } from '../features/services/ServicesPage'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
       { path: 'profesionales/:professionalId', element: <ProfessionalPage /> },
       { path: 'obras-sociales', element: <PayersPage /> },
       { path: 'grupos', element: <GroupsPage /> },
+      { path: 'prestaciones', element: <ServicesPage /> },
       { path: 'grupos/:activityId', element: <GroupPage /> },
       { path: 'auditoria', element: <AuditPage /> },
       { path: 'configuracion', element: <SettingsPage /> },

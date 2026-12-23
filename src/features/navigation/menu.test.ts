@@ -18,6 +18,7 @@ describe('visibleSections', () => {
       'Autorizaciones',
       'Prefacturación',
       'Obras sociales',
+      'Prestaciones y tarifario',
       'Métricas',
       'Auditoría',
       'Configuración',

@@ -70,6 +70,7 @@ export const menuSections: readonly MenuSection[] = [
   { key: 'authorizations', label: 'Autorizaciones', icon: 'fileCheck', group: 'admin', roles: ['director', 'administration'], module: 'coverage', arrives: 'Llega en la semana 24.' },
   { key: 'billing', label: 'Prefacturación', icon: 'receipt', group: 'admin', roles: ['director', 'administration'], module: 'coverage', arrives: 'Llega en la semana 26.' },
   { key: 'payers', label: 'Obras sociales', icon: 'idCard', group: 'admin', roles: ['director', 'administration'], path: '/obras-sociales' },
+  { key: 'services', label: 'Prestaciones y tarifario', icon: 'receipt', group: 'admin', roles: ['director', 'administration'], module: 'coverage', path: '/prestaciones', shortLabel: 'Tarifario' },
   { key: 'metrics', label: 'Métricas', icon: 'chart', group: 'admin', roles: ['director', 'coordinator', 'administration'], arrives: 'Llega con los indicadores, más adelante.' },
   { key: 'audit', label: 'Auditoría', icon: 'shield', group: 'admin', roles: ['director'], path: '/auditoria' },
   { key: 'settings', label: 'Configuración', icon: 'settings', group: 'footer', roles: ['director', 'coordinator', 'administration', 'reception'], path: '/configuracion' },
