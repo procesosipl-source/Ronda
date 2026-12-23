@@ -335,6 +335,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"document_type": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"is_clinical_record": boolean,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"is_clinical_record"?: boolean,"name": string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"is_clinical_record"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "document_type_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"holiday": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"holiday_date": string,"id": string,"institution_id": string,"name": string,"note": string | null,"origin": string,"updated_at": string | null,"updated_by": string | null
@@ -557,6 +577,76 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "payer"
       referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"patient_document": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"document_date": string,"document_type_id": string,"id": string,"institution_id": string,"mime_type": string,"original_name": string,"patient_id": string,"size_bytes": number,"storage_path": string,"title": string,"updated_at": string | null,"updated_by": string | null,"void_reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"document_date": string,"document_type_id": string,"id": string,"institution_id": string,"mime_type": string,"original_name": string,"patient_id": string,"size_bytes": number,"storage_path": string,"title": string,"updated_at"?: string | null,"updated_by"?: string | null,"void_reason"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"document_date"?: string,"document_type_id"?: string,"id"?: string,"institution_id"?: string,"mime_type"?: string,"original_name"?: string,"patient_id"?: string,"size_bytes"?: number,"storage_path"?: string,"title"?: string,"updated_at"?: string | null,"updated_by"?: string | null,"void_reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "patient_document_created_by_profile_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "patient_document_deleted_by_profile_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "patient_document_institution_id_document_type_id_fkey"
+      columns: ["institution_id","document_type_id"]
+isOneToOne: false
+      referencedRelation: "document_type"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "patient_document_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "patient_document_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"patient_document_access": {
+                  Row: {
+                    "created_at": string,"document_id": string,"expires_at": string,"id": string,"institution_id": string,"storage_path": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"document_id": string,"expires_at": string,"id"?: string,"institution_id": string,"storage_path": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"document_id"?: string,"expires_at"?: string,"id"?: string,"institution_id"?: string,"storage_path"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "patient_document_access_institution_id_document_id_fkey"
+      columns: ["institution_id","document_id"]
+isOneToOne: false
+      referencedRelation: "patient_document"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "patient_document_access_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
     }
                   ]
                 },"patient_status": {
@@ -851,6 +941,9 @@ isOneToOne: false
 "create_patient":
 { Args: { "p_birth_date": string,"p_chosen_name"?: string,"p_document_number": string,"p_document_type": string,"p_email"?: string,"p_first_name": string,"p_institution_id": string,"p_last_name": string,"p_member_number"?: string,"p_payer_id"?: string,"p_phone"?: string,"p_registered_sex"?: string }; Returns: string
                            },
+"deactivate_document_type":
+{ Args: { "p_institution_id": string,"p_type_id": string }; Returns: boolean
+                           },
 "deactivate_member":
 { Args: { "p_institution_id": string,"p_reason": string,"p_user_id": string }; Returns: boolean
                            },
@@ -868,6 +961,9 @@ isOneToOne: false
                            },
 "enter_institution":
 { Args: { "p_institution_id": string }; Returns: boolean
+                           },
+"hidden_clinical_document_count":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: number
                            },
 "invite_member":
 { Args: { "p_email": string,"p_full_name": string,"p_institution_id": string,"p_role_codes": (string)[] }; Returns: string
@@ -891,6 +987,9 @@ isOneToOne: false
               "display_name": string,"last_session_date": string,"patient_id": string
             }[]
                            },
+"open_patient_document":
+{ Args: { "p_document_id": string,"p_institution_id": string }; Returns: string
+                           },
 "open_patient_record":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: {
               "access": string,"display_name": string
@@ -903,6 +1002,9 @@ isOneToOne: false
                            },
 "record_clinical_record_view":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: boolean
+                           },
+"register_patient_document":
+{ Args: { "p_document_date": string,"p_document_id": string,"p_document_type_id": string,"p_institution_id": string,"p_original_name": string,"p_patient_id": string,"p_title"?: string }; Returns: boolean
                            },
 "remove_agenda_block":
 { Args: { "p_block_id": string,"p_institution_id": string }; Returns: boolean
@@ -918,6 +1020,9 @@ isOneToOne: false
                            },
 "save_clinical_note_draft":
 { Args: { "p_appointment_id"?: string,"p_body": string,"p_institution_id": string,"p_note_id"?: string,"p_patient_id": string }; Returns: string
+                           },
+"save_document_type":
+{ Args: { "p_institution_id": string,"p_is_clinical_record": boolean,"p_name": string,"p_type_id"?: string }; Returns: string
                            },
 "search_patients":
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {
@@ -947,6 +1052,9 @@ isOneToOne: false
                            },
 "update_patient":
 { Args: { "p_address": string,"p_birth_date": string,"p_chosen_name": string,"p_document_number": string,"p_document_type": string,"p_email": string,"p_first_name": string,"p_institution_id": string,"p_last_name": string,"p_patient_id": string,"p_phone": string,"p_registered_sex": string }; Returns: boolean
+                           },
+"void_patient_document":
+{ Args: { "p_document_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            }
           }
           Enums: {

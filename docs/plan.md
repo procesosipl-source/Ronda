@@ -4,7 +4,27 @@
 > Primer cliente previsto: **Clínica Di Ferro**, la institución que usa la app AppSheet principal. Interna pacientes.
 > Orden de los módulos: **Agenda → Historia clínica → Coberturas → Internación** ([ADR 0004](decisiones/0004-orden-de-construccion-para-di-ferro.md)).
 
-## Supuestos
+## Plan acelerado: todo construido el 31/12/2026
+
+> Decidido el 23/12/2026. Reemplaza las fechas de los hitos de abajo. Los números de semana siguen siendo el nombre de cada ítem.
+
+**Objetivo:** el 31/12/2026, todos los módulos construidos y probados (ítems 19 a 28 y 33 a 40) y la producción técnica lista (29 y 30: producción, backups, 2FA). Lo que depende de Di Ferro y de la consulta legal pasa a enero: 31 alta de Di Ferro, 32 capacitación, 41 pruebas con enfermería y 42 uso en paralelo.
+
+**Lo que no se negocia por apurarse:** cada ítem cierra con migración, RLS, tests pgTAP de aislamiento, Vitest, typecheck, ADR, registro y push. Si un día se atrasa, lo que pasa a enero es lo último (38 a 40); medicación no se achica.
+
+| Día | Ítems | Necesita de Lucas |
+|---|---|---|
+| Mié 23/12 | 19 Documentos · 20 Grupos | — |
+| Jue 24/12 (corto) | 21 PDF de la HC · 22 Prestaciones y tarifario | — |
+| Vie 25/12 | Feriado | — |
+| Sáb 26/12 | 23 Reglas de cobertura · 24 Autorizaciones · 25 Tablero de autorizaciones | — |
+| Dom 27/12 | 26 Prefacturación y exportación · 27 Cierre de período | — |
+| Lun 28/12 | 28 Importador (con un archivo de ejemplo ficticio propio) · 33 Camas · 34 Ingreso a internación | Crear el proyecto Supabase de producción (plan Pro, por los backups) y pasar Vercel a Pro |
+| Mar 29/12 | 35 Prórrogas y egreso · 36 Esquema de medicación versionado · 37 Horarios de toma | — |
+| Mié 30/12 | 38 Ronda de administración · 39 Hora real y corrección · 40 Controles de enfermería | — |
+| Jue 31/12 (corto) | 29 Producción, backups y restauración · 30 2FA y sesiones · cerrar el pendiente del ADR 0016 · documentación al día | Mail con el dominio de IPL, si se quiere antes de enero |
+
+## Supuestos (plan original del 25/11/2026)
 
 - **Dedicación:** 2 horas por día hábil, unas **10 horas por semana**, una persona trabajando con Claude Code.
 - **Cada semana termina con algo que se puede mostrar** ("Demo del viernes"). Si una semana no llega, la demo se achica, pero no se saltea. Se termina lo empezado antes de abrir algo nuevo.
@@ -145,3 +165,4 @@ Medicación se construye con cuidado, no rápido (riesgo clínico).
 | 16 | 09/12/2026 | Evoluciones: borrador (solo lo ve su autor, queda hasta que lo firme o lo descarte), firma en una función del servidor con copia del nombre, disciplina y matrícula del momento y huella SHA-256 del texto. Un trigger impide modificar o borrar una firmada, aunque lo intente la base. Escribe y firma el profesional del equipo tratante vigente; leen el equipo, Dirección y Coordinación; Administración y Recepción, nunca. Evolución con turno (una por profesional) o sin turno. Ficha del paciente: panel Evoluciones a todo el ancho. Mi día: botón Evolución en consulta y aviso "Faltan evoluciones" de los últimos 7 días. Firmar pide confirmación. ADR 0014. 406 tests pgTAP y 126 de Vitest | Leer evoluciones todavía no queda en la auditoría: semana 18. Adendas: semana 17. La firma es electrónica (usuario + huella); el certificado digital queda para la consulta legal |
 | 17 | 09/12/2026 | Adendas con borrador y firma, solo del autor de la evolución (aunque haya dejado el equipo tratante), debajo de la original y a la vista. Su huella incluye la de la evolución; un trigger impide tocar una firmada. Quien deja el equipo ve solo las evoluciones que firmó, en "Pacientes que atendiste antes"; su borrador ya no se firma, solo se descarta. Abrir la ficha pasa por una función del servidor: a un profesional ajeno le avisa que no integra el equipo y lo registra como acceso denegado. ADR 0015. 454 tests pgTAP y 128 de Vitest | Leer evoluciones todavía no queda en la auditoría: semana 18. Enfermería (solo internados) llega con Internación |
 | 18 | 15/12/2026 | Abrir el panel Historia clínica de un paciente queda en la auditoría como "Vio la historia clínica", con el paciente y si vio todo o solo lo que firmó. Lo registra una función del servidor antes de cargar las evoluciones; no se repite si la misma persona la vuelve a abrir dentro de 30 minutos (configurable por institución). Quien no puede verla queda como acceso denegado, también desde otra institución. La ficha muestra la HC cronológica: evoluciones firmadas por día de sesión, con la franja de su disciplina y sus adendas, y los cambios de estado; borradores aparte, arriba; filtro por disciplina. Auditoría: filtros por persona y por paciente, con el paciente en cada fila; Dirección llega desde la ficha. ADR 0016. 476 tests pgTAP y 138 de Vitest | **Pendiente antes de usar Ronda con pacientes reales:** una lectura por fuera de la pantalla (llamando a la API) no queda registrada (ADR 0016). El rato de 30 minutos todavía no tiene pantalla. Tipos de documento por defecto decididos para la semana 19. Prueban en el celular Lucas y Cristian |
+| 19 | 23/12/2026 | Plan acelerado al 31/12 (arriba). Documentos: tipos por institución (cinco por defecto, todos de la HC; los configura Dirección, auditado), subir desde la PC o con una foto del celular a un bucket privado, `register_patient_document` verifica el archivo real y el permiso según el tipo, fecha del papel no futura, anular con motivo (quien lo subió o Dirección). Abrir pasa por `open_patient_document`: registra los de la HC y da un pase de dos minutos, sin el cual el bucket no deja firmar el enlace. Aviso "Hay N documentos de la HC que tu rol no puede ver". Documentos de la HC en la HC cronológica, por la fecha del papel, con filtro. Configuración → Tipos de documento. ADR 0017. 511 tests pgTAP y 147 de Vitest. Probado contra la API de Storage local | Cambio sobre el plan del 15/12: el pase en la base reemplaza a la Edge Function (ADR 0017). Los archivos subidos sin registrar quedan sin poder abrirse; si se acumulan, se limpian con una tarea |

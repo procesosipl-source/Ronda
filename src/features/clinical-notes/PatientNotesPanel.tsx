@@ -11,7 +11,8 @@ import { listCareTeam } from '../professionals/professionalsApi'
 import { getMyProfessional } from '../schedule/agendaApi'
 import { formatLongDay, mendozaDateTime } from '../schedule/agendaRules'
 import { discardDraft, listPatientAddenda, listPatientNotes, recordRecordView, type ClinicalNote, type ClinicalNoteAddendum } from './clinicalNotesApi'
-import { addendaByNote, buildTimeline, clinicalReaderRoles, firstOfTimeline, shortHash, sortNotes, timelineDisciplines, timelineSize } from './clinicalNoteRules'
+import { listPatientDocuments, openDocumentInNewTab, type PatientDocument } from '../documents/documentsApi'
+import { addendaByNote, buildTimeline, clinicalReaderRoles, documentsFilter, firstOfTimeline, shortHash, sortNotes, timelineDisciplines, timelineSize } from './clinicalNoteRules'
 import { NoteEditor } from './NoteEditor'
 
 /** Registros de la HC que se ven al abrirla; el resto, con "Ver toda la historia clínica". */
@@ -63,6 +64,13 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
     enabled: allowed && !ownOnly,
     queryFn: () => getStatusHistory(current.id, patientId),
   })
+  // Documentos de la HC (flujo 24): en la línea de tiempo, por la fecha del papel. Los anulados se ven tachados.
+  const documents = useQuery({
+    queryKey: ['patient-documents', current.id, patientId],
+    enabled: allowed && !ownOnly,
+    queryFn: () => listPatientDocuments(current.id, patientId),
+  })
+  const [openError, setOpenError] = useState<string | null>(null)
   const mine = useQuery({
     queryKey: ['my-professional', current.id, userId],
     enabled: isProfessional && userId !== '' && !ownOnly,
@@ -88,7 +96,9 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
   const drafts = sortNotes(allNotes.filter((n) => n.signed_at === null))
   const changes: StatusChange[] = ownOnly ? [] : (history.data ?? []).map((c) => ({ ...c, date: mendozaDateTime(c.changed_at).date }))
   const disciplines = timelineDisciplines(allNotes)
-  const timeline = buildTimeline(allNotes, changes, discipline !== null && disciplines.includes(discipline) ? discipline : null)
+  const recordDocuments = (documents.data ?? []).filter((d) => d.document_type?.is_clinical_record === true)
+  const filters = recordDocuments.length > 0 ? [...disciplines, documentsFilter] : disciplines
+  const timeline = buildTimeline(allNotes, changes, discipline !== null && filters.includes(discipline) ? discipline : null, recordDocuments)
   const total = timelineSize(timeline)
   const visible = showAll ? timeline : firstOfTimeline(timeline, shownAtFirst)
   const byNote = addendaByNote(addenda.data ?? [])
@@ -131,9 +141,10 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
             </ul>
           )}
 
-          {disciplines.length > 1 && (
+          {openError !== null && <Notice tone="danger">{openError}</Notice>}
+          {filters.length > 1 && (
             <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por disciplina">
-              {[null, ...disciplines].map((d) => {
+              {[null, ...filters].map((d) => {
                 const active = discipline === d
                 return (
                   <button
@@ -146,7 +157,7 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
                     }}
                     className={`h-9 rounded-control border px-3 text-[0.88rem] font-semibold ${active ? 'border-primary bg-primary-soft text-primary' : 'border-line bg-surface hover:bg-sunk'}`}
                   >
-                    {d ?? 'Todo'}
+                    {d === documentsFilter ? 'Documentos' : (d ?? 'Todo')}
                   </button>
                 )
               })}
@@ -176,6 +187,10 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
                               isProfessional && item.note.signed_by === userId ? (draft) => setEditing({ kind: 'addendum', note: item.note, draft }) : undefined
                             }
                           />
+                        </li>
+                      ) : item.kind === 'document' ? (
+                        <li key={item.document.id} className="border-b border-line py-3 last:border-b-0">
+                          <DocumentEntry document={item.document} onError={setOpenError} />
                         </li>
                       ) : (
                         <li key={item.change.id} className="border-b border-line py-3 last:border-b-0">
@@ -386,6 +401,35 @@ function StatusEntry({ change }: { change: StatusChange }) {
         </p>
         <p className="mt-0.5 text-[0.84rem] text-ink-2">
           {change.reason} · {change.changer?.full_name ?? 'Sistema'} a las {mendozaDateTime(change.changed_at).time}
+        </p>
+      </div>
+    </article>
+  )
+}
+
+/** Documento de la HC dentro de la línea de tiempo. Abrirlo queda en la auditoría (ADR 0017). */
+function DocumentEntry({ document, onError }: { document: PatientDocument; onError: (message: string | null) => void }) {
+  const { current } = useInstitution()
+  const voided = document.deleted_at !== null
+  const open = () => {
+    onError(null)
+    openDocumentInNewTab(current.id, document.id).catch((error: unknown) =>
+      onError(error instanceof Error ? error.message : 'No pudimos abrir el documento.'),
+    )
+  }
+  return (
+    <article className="grid grid-cols-[4px_1fr] gap-3">
+      <span aria-hidden="true" className="rounded-sm bg-ink-3" />
+      <div>
+        <p className="text-[0.9rem]">
+          <span className="font-semibold">Documento:</span>{' '}
+          <button type="button" onClick={open} className={`font-semibold hover:underline ${voided ? 'text-ink-3 line-through' : 'text-primary'}`}>
+            {document.title}
+          </button>
+        </p>
+        <p className="mt-0.5 text-[0.84rem] text-ink-2">
+          {document.document_type?.name} · subido por {document.uploader?.full_name ?? 'alguien'}
+          {voided ? ` · anulado: ${document.void_reason ?? ''}` : ''}
         </p>
       </div>
     </article>

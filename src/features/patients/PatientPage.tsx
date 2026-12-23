@@ -16,6 +16,7 @@ import { openPatientRecord } from '../clinical-notes/clinicalNotesApi'
 import { PatientNotesPanel } from '../clinical-notes/PatientNotesPanel'
 import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
+import { PatientDocumentsPanel } from '../documents/PatientDocumentsPanel'
 import {
   contactDataSchema,
   coverageSchema,
@@ -158,6 +159,8 @@ export function PatientPage() {
             <PatientNotesPanel patientId={p.id} />
           </div>
         )}
+
+        <PatientDocumentsPanel patientId={p.id} />
 
         <PatientAttendancePanel patientId={p.id} />
 

@@ -99,36 +99,52 @@ export interface TimelineStatusLike {
   date: string
 }
 
-export type TimelineItem<N, S> = { kind: 'note'; note: N } | { kind: 'status'; change: S }
+/** Lo mínimo de un documento de la HC que usa la línea de tiempo (flujos 10 y 24). */
+export interface TimelineDocumentLike {
+  document_date: string
+  created_at: string
+}
 
-export interface TimelineDay<N, S> {
+/** Valor del filtro que muestra solo los documentos de la HC. */
+export const documentsFilter = '__documentos__'
+
+export type TimelineItem<N, S, D = never> = { kind: 'note'; note: N } | { kind: 'status'; change: S } | { kind: 'document'; document: D }
+
+export interface TimelineDay<N, S, D = never> {
   date: string
-  items: TimelineItem<N, S>[]
+  items: TimelineItem<N, S, D>[]
 }
 
 /**
- * Evoluciones firmadas y cambios de estado en una sola línea de tiempo, por día (el más nuevo arriba).
- * La evolución va en el día de la sesión, no en el de la firma. Dentro de un día, lo más nuevo arriba.
- * Con una disciplina elegida, solo sus evoluciones: el filtro es de presentación, no cambia qué se puede ver.
- * Los borradores no forman parte de la historia clínica: no entran.
+ * Evoluciones firmadas, cambios de estado y documentos de la HC en una sola línea de tiempo, por día (el más nuevo arriba).
+ * La evolución va en el día de la sesión, no en el de la firma; el documento, en la fecha que figura en el papel.
+ * Dentro de un día, lo más nuevo arriba. Con una disciplina elegida, solo sus evoluciones; con `documentsFilter`, solo los documentos.
+ * El filtro es de presentación, no cambia qué se puede ver. Los borradores no forman parte de la historia clínica: no entran.
  */
-export function buildTimeline<N extends TimelineNoteLike, S extends TimelineStatusLike>(
+export function buildTimeline<N extends TimelineNoteLike, S extends TimelineStatusLike, D extends TimelineDocumentLike = never>(
   notes: readonly N[],
   changes: readonly S[],
   discipline: string | null = null,
-): TimelineDay<N, S>[] {
-  const entries: { date: string; at: string; item: TimelineItem<N, S> }[] = []
-  for (const note of notes) {
-    if (note.signed_at === null) continue
-    if (discipline !== null && note.signed_discipline_name !== discipline) continue
-    entries.push({ date: note.session_date, at: note.signed_at, item: { kind: 'note', note } })
+  documents: readonly D[] = [],
+): TimelineDay<N, S, D>[] {
+  const entries: { date: string; at: string; item: TimelineItem<N, S, D> }[] = []
+  const onlyDocuments = discipline === documentsFilter
+  if (!onlyDocuments) {
+    for (const note of notes) {
+      if (note.signed_at === null) continue
+      if (discipline !== null && note.signed_discipline_name !== discipline) continue
+      entries.push({ date: note.session_date, at: note.signed_at, item: { kind: 'note', note } })
+    }
   }
   if (discipline === null) {
     for (const change of changes) entries.push({ date: change.date, at: change.changed_at, item: { kind: 'status', change } })
   }
+  if (discipline === null || onlyDocuments) {
+    for (const document of documents) entries.push({ date: document.document_date, at: document.created_at, item: { kind: 'document', document } })
+  }
   entries.sort((a, b) => (a.date !== b.date ? b.date.localeCompare(a.date) : b.at.localeCompare(a.at)))
 
-  const days: TimelineDay<N, S>[] = []
+  const days: TimelineDay<N, S, D>[] = []
   for (const entry of entries) {
     const last = days[days.length - 1]
     if (last !== undefined && last.date === entry.date) last.items.push(entry.item)
@@ -138,8 +154,8 @@ export function buildTimeline<N extends TimelineNoteLike, S extends TimelineStat
 }
 
 /** Los primeros `max` registros de la línea de tiempo, agrupados por día como antes. */
-export function firstOfTimeline<N, S>(days: readonly TimelineDay<N, S>[], max: number): TimelineDay<N, S>[] {
-  const result: TimelineDay<N, S>[] = []
+export function firstOfTimeline<N, S, D>(days: readonly TimelineDay<N, S, D>[], max: number): TimelineDay<N, S, D>[] {
+  const result: TimelineDay<N, S, D>[] = []
   let count = 0
   for (const day of days) {
     if (count >= max) break
@@ -151,7 +167,7 @@ export function firstOfTimeline<N, S>(days: readonly TimelineDay<N, S>[], max: n
 }
 
 /** Cuántos registros tiene la línea de tiempo. */
-export function timelineSize(days: readonly TimelineDay<unknown, unknown>[]): number {
+export function timelineSize(days: readonly TimelineDay<unknown, unknown, unknown>[]): number {
   return days.reduce((sum, day) => sum + day.items.length, 0)
 }
 

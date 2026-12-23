@@ -3,6 +3,7 @@ import {
   addendaByNote,
   addendumSchema,
   buildTimeline,
+  documentsFilter,
   firstOfTimeline,
   noteSchema,
   pendingNotes,
@@ -100,7 +101,7 @@ describe('historia clínica cronológica', () => {
   it('ordena por día, el más nuevo arriba, y dentro del día lo más nuevo primero', () => {
     const days = buildTimeline(notes, changes)
     expect(days.map((d) => d.date)).toEqual(['2027-02-12', '2027-02-10', '2027-02-01'])
-    expect(days[1]?.items.map((i) => (i.kind === 'note' ? i.note.id : i.change.id))).toEqual(['n3', 's1', 'n1'])
+    expect(days[1]?.items.map(itemId)).toEqual(['n3', 's1', 'n1'])
   })
 
   it('pone la evolución en el día de la sesión aunque se haya firmado después', () => {
@@ -108,7 +109,7 @@ describe('historia clínica cronológica', () => {
   })
 
   it('deja afuera los borradores', () => {
-    const ids = buildTimeline(notes, changes).flatMap((d) => d.items.map((i) => (i.kind === 'note' ? i.note.id : i.change.id)))
+    const ids = buildTimeline(notes, changes).flatMap((d) => d.items.map(itemId))
     expect(ids).not.toContain('borrador')
     expect(timelineSize(buildTimeline(notes, changes))).toBe(5)
   })
@@ -129,5 +130,37 @@ describe('historia clínica cronológica', () => {
       ['2027-02-10', 2],
     ])
     expect(timelineSize(firstOfTimeline(buildTimeline(notes, changes), 10))).toBe(5)
+  })
+})
+
+/** El id de un registro de la línea de tiempo, sea del tipo que sea. */
+function itemId(i: { kind: 'note'; note: { id: string } } | { kind: 'status'; change: { id: string } } | { kind: 'document'; document: { id: string } }): string {
+  if (i.kind === 'note') return i.note.id
+  if (i.kind === 'status') return i.change.id
+  return i.document.id
+}
+
+describe('buildTimeline con documentos de la HC', () => {
+  const notes = [{ id: 'n1', session_date: '2027-02-10', signed_at: '2027-02-10T15:00:00Z', signed_discipline_name: 'Psicología' }]
+  const documents = [
+    // Un estudio del 6 que se cargó el 9: va el 6, la fecha del papel.
+    { id: 'd1', document_date: '2027-02-06', created_at: '2027-02-09T12:00:00Z' },
+    { id: 'd2', document_date: '2027-02-10', created_at: '2027-02-10T16:00:00Z' },
+  ]
+
+  it('ubica cada documento en la fecha que figura en el papel, no en la de carga', () => {
+    const days = buildTimeline(notes, [], null, documents)
+    expect(days.map((d) => [d.date, d.items.map(itemId)])).toEqual([
+      ['2027-02-10', ['d2', 'n1']],
+      ['2027-02-06', ['d1']],
+    ])
+  })
+
+  it('con el filtro de documentos muestra solo los documentos', () => {
+    expect(buildTimeline(notes, [], documentsFilter, documents).flatMap((d) => d.items.map(itemId))).toEqual(['d2', 'd1'])
+  })
+
+  it('con una disciplina elegida deja afuera los documentos', () => {
+    expect(buildTimeline(notes, [], 'Psicología', documents).flatMap((d) => d.items.map(itemId))).toEqual(['n1'])
   })
 })
