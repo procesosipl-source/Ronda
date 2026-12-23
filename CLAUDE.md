@@ -12,7 +12,7 @@ Usuarios: dirección, administración, profesionales (psicología, psiquiatría,
 
 ## Estado actual
 
-Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) Panel de turnos con el día del turno (semana 13), celular: Mi día, Sala de espera y barra de abajo (semana 14) y asistencia y ausentes, con cierre del día automático (semana 15). Agenda y turnos terminado. Registro clínico: evolución en borrador y firma (semana 16), adendas y quién ve la HC (semana 17), HC cronológica y auditoría de lectura (semana 18); siguen los documentos (semana 19). El orden previsto es:
+Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) Panel de turnos con el día del turno (semana 13), celular: Mi día, Sala de espera y barra de abajo (semana 14) y asistencia y ausentes, con cierre del día automático (semana 15). Agenda y turnos terminado. Registro clínico: evolución en borrador y firma (semana 16), adendas y quién ve la HC (semana 17), HC cronológica y auditoría de lectura (semana 18), documentos (semana 19) y grupos y talleres (semana 20); sigue el PDF de la HC (semana 21). **Plan acelerado (23/12/2026):** todo construido y la producción técnica lista el 31/12/2026; el calendario día por día está al principio de `docs/plan.md`. El orden previsto es:
 
 1. Fundaciones: estructura del proyecto, instituciones, usuarios, roles, auditoría.
 2. Datos maestros: pacientes, profesionales, obras sociales, prestaciones, tarifario.
@@ -103,8 +103,9 @@ No agregues dependencias nuevas sin explicarme para qué y qué alternativa desc
 | Adenda | `clinical_note_addendum` | Corrección o agregado a una evolución firmada, solo de quien la firmó. Borrador y firma, como la evolución (ADR 0015). |
 | Abrir la ficha | `open_patient_record()` | Dice si la persona ve la ficha completa, solo las evoluciones que firmó (dejó el equipo tratante) o nada; la negativa queda en la auditoría. |
 | Vio la historia clínica | `record_clinical_record_view()` / `institution_setting.record_view_audit_minutes` | Lo registra el panel Historia clínica al abrirse, una vez por rato (30 minutos por defecto). La lectura directa por la API todavía no queda registrada (ADR 0016). |
-| Actividad grupal | `group_activity` | Grupo o taller estable (ej. grupo DBT). |
-| Encuentro | `group_session` | Una ocurrencia de la actividad grupal, con asistencia por paciente. |
+| Actividad grupal | `group_activity` | Grupo o taller estable (ej. grupo DBT), con el profesional que lo coordina. |
+| Inscripción | `group_enrollment` | Paciente inscripto en una actividad, con vigencia. Inscribir suma al coordinador al equipo tratante (ADR 0018). |
+| Encuentro | `group_session` | Una ocurrencia de la actividad grupal, con asistencia por paciente. Al firmarlo (`sign_group_session()`) cada presente recibe una evolución "Grupal". |
 | Internación | `admission` | Episodio de internación con ingreso, egreso y días autorizados. |
 | Cama | `bed` | Cama dentro de una habitación (`room`). |
 | Esquema de medicación | `medication_order` | Indicación médica: medicamento, dosis, vía, horarios, vigencia. |
@@ -116,7 +117,7 @@ No agregues dependencias nuevas sin explicarme para qué y qué alternativa desc
 | Regla de cobertura | `coverage_rule` | Regla ordenada que define qué prestación se presenta según obra social, estado y modalidad. Sin coincidencia → "No definido". |
 | Autorización | `authorization` | Pedido a una obra social: Solicitada → Autorizada / No autorizada → Presentada → Cobrada. |
 | Período de facturación | `billing_period` | Mes que se prefactura y se cierra. Cerrado = no modificable. |
-| Documento | `document` | Archivo asociado a un paciente. Se anula, no se borra. |
+| Documento | `patient_document` | Archivo asociado a un paciente, en el bucket privado `patient-documents`. Se anula, no se borra. Se abre con `open_patient_document()`, que da un pase de dos minutos (ADR 0017). |
 | Tipo de documento | `document_type` | Catálogo de la institución. Dice si los documentos de ese tipo forman parte de la historia clínica. |
 
 ## Estructura del repositorio

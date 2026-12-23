@@ -15,6 +15,8 @@ import { AgendaPage } from '../features/schedule/AgendaPage'
 import { DayPanelPage } from '../features/day-panel/DayPanelPage'
 import { MyDayPage } from '../features/day-panel/MyDayPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
+import { GroupPage } from '../features/groups/GroupPage'
+import { GroupsPage } from '../features/groups/GroupsPage'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
@@ -41,6 +43,8 @@ export const router = createBrowserRouter([
       { path: 'profesionales', element: <ProfessionalsPage /> },
       { path: 'profesionales/:professionalId', element: <ProfessionalPage /> },
       { path: 'obras-sociales', element: <PayersPage /> },
+      { path: 'grupos', element: <GroupsPage /> },
+      { path: 'grupos/:activityId', element: <GroupPage /> },
       { path: 'auditoria', element: <AuditPage /> },
       { path: 'configuracion', element: <SettingsPage /> },
     ],

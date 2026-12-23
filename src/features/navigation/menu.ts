@@ -64,7 +64,7 @@ export const menuSections: readonly MenuSection[] = [
   { key: 'schedule', label: 'Agenda', icon: 'calendar', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception', 'professional'], path: '/agenda' },
   { key: 'patients', label: 'Pacientes', icon: 'user', group: 'daily', roles: everyone, path: '/pacientes' },
   { key: 'professionals', label: 'Profesionales', icon: 'stethoscope', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception'], path: '/profesionales' },
-  { key: 'groups', label: 'Grupos y talleres', icon: 'users', group: 'admin', roles: ['director', 'coordinator', 'professional'], module: 'groups', arrives: 'Llega en la semana 20.' },
+  { key: 'groups', label: 'Grupos y talleres', icon: 'users', group: 'admin', roles: ['director', 'coordinator', 'administration', 'professional'], module: 'groups', path: '/grupos' },
   { key: 'admissions', label: 'Internación', icon: 'bed', group: 'admin', roles: ['director', 'coordinator', 'professional', 'nursing'], module: 'inpatient', arrives: 'Llega en la semana 34.' },
   { key: 'medication', label: 'Medicación', icon: 'pill', group: 'admin', roles: ['director', 'coordinator', 'professional', 'nursing'], module: 'medication', arrives: 'Llega en la semana 36.' },
   { key: 'authorizations', label: 'Autorizaciones', icon: 'fileCheck', group: 'admin', roles: ['director', 'administration'], module: 'coverage', arrives: 'Llega en la semana 24.' },

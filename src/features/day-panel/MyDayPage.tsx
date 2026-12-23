@@ -10,6 +10,8 @@ import { displayName, todayInMendoza } from '../patients/patientRules'
 import { professionalName } from '../professionals/professionalRules'
 import { getMyProfessional } from '../schedule/agendaApi'
 import { listMyAttended } from '../clinical-notes/clinicalNotesApi'
+import { activitiesOnWeekday, scheduleLabel } from '../groups/groupRules'
+import { listGroupActivities } from '../groups/groupsApi'
 import { pendingNotes, pendingNotesDays } from '../clinical-notes/clinicalNoteRules'
 import { NoteEditor } from '../clinical-notes/NoteEditor'
 import { blockSpanForDay, formatLongDay, formatShortDay, mendozaDateTime } from '../schedule/agendaRules'
@@ -64,6 +66,13 @@ export function MyDayPage() {
     queryFn: () => listMyAttended(current.id, professionalId, notesFrom),
   })
   const [writing, setWriting] = useState<Writing | null>(null)
+  // Grupos que coordina y tocan hoy (flujo 09).
+  const groups = useQuery({
+    queryKey: ['group-activities', current.id],
+    enabled: professionalId !== '',
+    queryFn: () => listGroupActivities(current.id),
+  })
+  const todayGroups = activitiesOnWeekday((groups.data ?? []).filter((g) => g.professional_id === professionalId), isoWeekday(today))
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['day-panel', current.id] })
@@ -264,6 +273,25 @@ export function MyDayPage() {
         </div>
       )}
 
+      {todayGroups.length > 0 && (
+        <section className="mt-4 rounded-card border border-line bg-surface shadow-card">
+          <h2 className="px-4 pt-3 pb-1 text-[0.8rem] font-semibold tracking-wide text-ink-3 uppercase">Tus grupos de hoy</h2>
+          <ul>
+            {todayGroups.map((g) => (
+              <li key={g.id} className="flex min-h-14 items-center gap-3 border-t border-line px-4 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{g.name}</span>
+                  <span className="text-[0.84rem] text-ink-3">{scheduleLabel(g.weekday, g.start_time)}</span>
+                </span>
+                <Link to={`/grupos/${g.id}`} className={`${secondaryButtonClass} inline-flex shrink-0 items-center`}>
+                  Tomar asistencia
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {pending.length > 0 && (
         <section className="mt-4 rounded-card border border-warn bg-surface shadow-card">
           <h2 className="px-4 pt-3 text-[0.8rem] font-semibold tracking-wide text-warn uppercase">
@@ -338,6 +366,12 @@ interface Writing {
 }
 
 /** Suma (o resta) días a una fecha AAAA-MM-DD. */
+/** Día de la semana ISO (1 = lunes … 7 = domingo) de una fecha AAAA-MM-DD. */
+function isoWeekday(isoDate: string): number {
+  const day = new Date(`${isoDate}T12:00:00Z`).getUTCDay()
+  return day === 0 ? 7 : day
+}
+
 function shiftDate(isoDate: string, days: number): string {
   const d = new Date(`${isoDate}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + days)

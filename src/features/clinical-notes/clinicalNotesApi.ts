@@ -12,7 +12,7 @@ function toError(error: { code?: string; message: string }, fallback: string): C
 }
 
 const noteColumns =
-  'id, patient_id, professional_id, appointment_id, session_date, body, origin, signed_at, signed_professional_name, signed_discipline_name, signed_license_kind, signed_license_province, signed_license_number, content_hash, signed_by, created_at, created_by, professional:professional(discipline:discipline(code))'
+  'id, patient_id, professional_id, appointment_id, session_date, body, origin, signed_at, signed_professional_name, signed_discipline_name, signed_license_kind, signed_license_province, signed_license_number, content_hash, signed_by, created_at, created_by, group_session_id, professional:professional(discipline:discipline(code))'
 
 /** Evoluciones del paciente que la persona puede ver: las firmadas (si lee la HC) y sus borradores. */
 export async function listPatientNotes(institutionId: string, patientId: string) {

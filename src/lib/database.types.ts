@@ -161,6 +161,32 @@ isOneToOne: false
       referencedColumns: ["institution_id","id"]
     }
                   ]
+                },"attendance": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"group_session_id": string,"id": string,"institution_id": string,"patient_id": string,"present": boolean,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"group_session_id": string,"id"?: string,"institution_id": string,"patient_id": string,"present": boolean,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"group_session_id"?: string,"id"?: string,"institution_id"?: string,"patient_id"?: string,"present"?: boolean,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_institution_id_group_session_id_fkey"
+      columns: ["institution_id","group_session_id"]
+isOneToOne: false
+      referencedRelation: "group_session"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "attendance_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
                 },"audit_action": {
                   Row: {
                     "code": string,"id": string,"name": string
@@ -247,17 +273,23 @@ isOneToOne: false
                   ]
                 },"clinical_note": {
                   Row: {
-                    "appointment_id": string | null,"body": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"origin": string,"patient_id": string,"professional_id": string,"session_date": string,"signed_at": string | null,"signed_by": string | null,"signed_discipline_name": string | null,"signed_license_kind": string | null,"signed_license_number": string | null,"signed_license_province": string | null,"signed_professional_name": string | null,"updated_at": string | null,"updated_by": string | null
+                    "appointment_id": string | null,"body": string,"content_hash": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"group_session_id": string | null,"id": string,"institution_id": string,"origin": string,"patient_id": string,"professional_id": string,"session_date": string,"signed_at": string | null,"signed_by": string | null,"signed_discipline_name": string | null,"signed_license_kind": string | null,"signed_license_number": string | null,"signed_license_province": string | null,"signed_professional_name": string | null,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "appointment_id"?: string | null,"body": string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"origin"?: string,"patient_id": string,"professional_id": string,"session_date": string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_discipline_name"?: string | null,"signed_license_kind"?: string | null,"signed_license_number"?: string | null,"signed_license_province"?: string | null,"signed_professional_name"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                    "appointment_id"?: string | null,"body": string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"group_session_id"?: string | null,"id"?: string,"institution_id": string,"origin"?: string,"patient_id": string,"professional_id": string,"session_date": string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_discipline_name"?: string | null,"signed_license_kind"?: string | null,"signed_license_number"?: string | null,"signed_license_province"?: string | null,"signed_professional_name"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "appointment_id"?: string | null,"body"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"origin"?: string,"patient_id"?: string,"professional_id"?: string,"session_date"?: string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_discipline_name"?: string | null,"signed_license_kind"?: string | null,"signed_license_number"?: string | null,"signed_license_province"?: string | null,"signed_professional_name"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                    "appointment_id"?: string | null,"body"?: string,"content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"group_session_id"?: string | null,"id"?: string,"institution_id"?: string,"origin"?: string,"patient_id"?: string,"professional_id"?: string,"session_date"?: string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_discipline_name"?: string | null,"signed_license_kind"?: string | null,"signed_license_number"?: string | null,"signed_license_province"?: string | null,"signed_professional_name"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "clinical_note_group_session_fkey"
+      columns: ["institution_id","group_session_id"]
+isOneToOne: false
+      referencedRelation: "group_session"
+      referencedColumns: ["institution_id","id"]
+    },{
       foreignKeyName: "clinical_note_institution_id_appointment_id_fkey"
       columns: ["institution_id","appointment_id"]
 isOneToOne: false
@@ -353,6 +385,96 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "institution"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"group_activity": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"professional_id": string,"site_id": string | null,"start_time": string | null,"updated_at": string | null,"updated_by": string | null,"weekday": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"professional_id": string,"site_id"?: string | null,"start_time"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"weekday"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"professional_id"?: string,"site_id"?: string | null,"start_time"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null,"weekday"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_activity_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "group_activity_institution_id_professional_id_fkey"
+      columns: ["institution_id","professional_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "group_activity_institution_id_site_id_fkey"
+      columns: ["institution_id","site_id"]
+isOneToOne: false
+      referencedRelation: "site"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"group_enrollment": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"end_reason": string | null,"ended_at": string | null,"ended_by": string | null,"group_activity_id": string,"id": string,"institution_id": string,"patient_id": string,"valid_from": string,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"group_activity_id": string,"id"?: string,"institution_id": string,"patient_id": string,"valid_from": string,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"group_activity_id"?: string,"id"?: string,"institution_id"?: string,"patient_id"?: string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_enrollment_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "group_enrollment_ended_by_fkey"
+      columns: ["ended_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "group_enrollment_institution_id_group_activity_id_fkey"
+      columns: ["institution_id","group_activity_id"]
+isOneToOne: false
+      referencedRelation: "group_activity"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "group_enrollment_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"group_session": {
+                  Row: {
+                    "content_hash": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"group_activity_id": string,"id": string,"institution_id": string,"observation": string | null,"session_date": string,"signed_at": string | null,"signed_by": string | null,"signed_professional_name": string | null,"topic": string | null,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"group_activity_id": string,"id"?: string,"institution_id": string,"observation"?: string | null,"session_date": string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_professional_name"?: string | null,"topic"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "content_hash"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"group_activity_id"?: string,"id"?: string,"institution_id"?: string,"observation"?: string | null,"session_date"?: string,"signed_at"?: string | null,"signed_by"?: string | null,"signed_professional_name"?: string | null,"topic"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_session_institution_id_group_activity_id_fkey"
+      columns: ["institution_id","group_activity_id"]
+isOneToOne: false
+      referencedRelation: "group_activity"
+      referencedColumns: ["institution_id","id"]
     }
                   ]
                 },"holiday": {
@@ -956,8 +1078,17 @@ isOneToOne: false
 "end_care_team_member":
 { Args: { "p_institution_id": string,"p_member_id": string,"p_reason"?: string }; Returns: boolean
                            },
+"end_group_activity":
+{ Args: { "p_activity_id": string,"p_institution_id": string }; Returns: boolean
+                           },
+"end_group_enrollment":
+{ Args: { "p_enrollment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
+                           },
 "end_schedule_template":
 { Args: { "p_institution_id": string,"p_template_id": string,"p_valid_to"?: string }; Returns: boolean
+                           },
+"enroll_in_group":
+{ Args: { "p_activity_id": string,"p_institution_id": string,"p_patient_id": string }; Returns: boolean
                            },
 "enter_institution":
 { Args: { "p_institution_id": string }; Returns: boolean
@@ -1024,6 +1155,12 @@ isOneToOne: false
 "save_document_type":
 { Args: { "p_institution_id": string,"p_is_clinical_record": boolean,"p_name": string,"p_type_id"?: string }; Returns: string
                            },
+"save_group_activity":
+{ Args: { "p_activity_id"?: string,"p_institution_id": string,"p_name": string,"p_professional_id": string,"p_site_id"?: string,"p_start_time"?: string,"p_weekday"?: number }; Returns: string
+                           },
+"save_group_session":
+{ Args: { "p_absent"?: (string)[],"p_activity_id": string,"p_institution_id": string,"p_observation": string,"p_present"?: (string)[],"p_session_date": string,"p_topic": string }; Returns: string
+                           },
 "search_patients":
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {
               "birth_date": string,"chosen_name": string,"document_number": string,"document_type": string,"first_name": string,"id": string,"last_name": string,"status_name": string
@@ -1046,6 +1183,9 @@ isOneToOne: false
                            },
 "sign_clinical_note_addendum":
 { Args: { "p_addendum_id": string,"p_body": string,"p_institution_id": string }; Returns: boolean
+                           },
+"sign_group_session":
+{ Args: { "p_institution_id": string,"p_session_id": string }; Returns: number
                            },
 "undo_appointment_step":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean

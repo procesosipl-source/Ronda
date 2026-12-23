@@ -327,11 +327,11 @@ function SignedCard(props: {
   const signed = mendozaDateTime(note.signed_at as string)
   return (
     <article className="grid grid-cols-[4px_1fr] gap-3">
-      <span aria-hidden="true" className={`rounded-sm ${disciplineColorClass(note.professional?.discipline?.code)}`} />
+      <span aria-hidden="true" className={`rounded-sm ${note.group_session_id !== null ? 'bg-discipline-group' : disciplineColorClass(note.professional?.discipline?.code)}`} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-semibold">{note.appointment_id === null ? 'Registro sin turno' : 'Sesión'}</p>
+            <p className="font-semibold">{note.group_session_id !== null ? 'Encuentro grupal' : note.appointment_id === null ? 'Registro sin turno' : 'Sesión'}</p>
             <p className="text-[0.84rem] text-ink-2">{signer(note)}</p>
           </div>
           {props.onAddendum !== undefined && props.draft === null && (
