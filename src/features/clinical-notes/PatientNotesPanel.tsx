@@ -10,7 +10,7 @@ import { disciplineColorClass, formatLicense } from '../professionals/profession
 import { listCareTeam } from '../professionals/professionalsApi'
 import { getMyProfessional } from '../schedule/agendaApi'
 import { formatLongDay, mendozaDateTime } from '../schedule/agendaRules'
-import { discardDraft, listPatientAddenda, listPatientNotes, recordRecordView, type ClinicalNote, type ClinicalNoteAddendum } from './clinicalNotesApi'
+import { discardDraft, exportRecord, listPatientAddenda, listPatientNotes, recordRecordView, type ClinicalNote, type ClinicalNoteAddendum } from './clinicalNotesApi'
 import { listPatientDocuments, openDocumentInNewTab, type PatientDocument } from '../documents/documentsApi'
 import { addendaByNote, buildTimeline, clinicalReaderRoles, documentsFilter, firstOfTimeline, shortHash, sortNotes, timelineDisciplines, timelineSize } from './clinicalNoteRules'
 import { NoteEditor } from './NoteEditor'
@@ -71,6 +71,20 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
     queryFn: () => listPatientDocuments(current.id, patientId),
   })
   const [openError, setOpenError] = useState<string | null>(null)
+  // Exportar a PDF (ADR 0019): la pestaña se abre en el mismo toque y el enlace llega después.
+  const exporting = useMutation({
+    mutationFn: async () => {
+      const tab = window.open('', '_blank')
+      try {
+        const url = await exportRecord(current.id, patientId)
+        if (tab !== null) tab.location.replace(url)
+        else window.location.assign(url)
+      } catch (error) {
+        tab?.close()
+        throw error
+      }
+    },
+  })
   const mine = useQuery({
     queryKey: ['my-professional', current.id, userId],
     enabled: isProfessional && userId !== '' && !ownOnly,
@@ -109,10 +123,17 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
     <Panel
       title="Historia clínica"
       action={
-        canWrite ? (
-          <button type="button" onClick={() => setEditing({ kind: 'note', note: null })} className={secondaryButtonClass}>
-            Nueva evolución
-          </button>
+        allowed && !ownOnly ? (
+          <span className="flex flex-wrap gap-2">
+            <button type="button" disabled={exporting.isPending} onClick={() => exporting.mutate()} className={secondaryButtonClass}>
+              {exporting.isPending ? 'Armando el PDF…' : 'Bajar PDF'}
+            </button>
+            {canWrite && (
+              <button type="button" onClick={() => setEditing({ kind: 'note', note: null })} className={secondaryButtonClass}>
+                Nueva evolución
+              </button>
+            )}
+          </span>
         ) : undefined
       }
     >
@@ -142,6 +163,7 @@ export function PatientNotesPanel({ patientId, ownOnly = false }: { patientId: s
           )}
 
           {openError !== null && <Notice tone="danger">{openError}</Notice>}
+          {exporting.isError && <Notice tone="danger">{exporting.error.message}</Notice>}
           {filters.length > 1 && (
             <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por disciplina">
               {[null, ...filters].map((d) => {

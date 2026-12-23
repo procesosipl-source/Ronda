@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 import { mendozaInstant } from '../schedule/agendaRules'
 
@@ -176,3 +177,24 @@ export async function listMyAttended(institutionId: string, professionalId: stri
   return { attended: data, notes: notes.data }
 }
 export type AttendedAppointment = Awaited<ReturnType<typeof listMyAttended>>['attended'][number]
+
+// ---------------------------------------------------------------------------
+// Exportar la HC a PDF (flujo 10, ADR 0019)
+// ---------------------------------------------------------------------------
+
+/**
+ * Pide al servidor el PDF de la historia clínica. El servidor controla el permiso, lo deja en la auditoría
+ * antes de generarlo y devuelve un enlace que vence en dos minutos. Cada exportación es un PDF nuevo.
+ */
+export async function exportRecord(institutionId: string, patientId: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<{ url: string }>('export-clinical-record', { body: { institutionId, patientId } })
+  if (error !== null) {
+    if (error instanceof FunctionsHttpError) {
+      const body: unknown = await (error.context as Response).json().catch(() => null)
+      if (typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string') throw new ClinicalNoteError(body.error)
+    }
+    throw new ClinicalNoteError(`No pudimos armar el PDF. ${connectionError}`)
+  }
+  if (data === null) throw new ClinicalNoteError(`No pudimos armar el PDF. ${connectionError}`)
+  return data.url
+}

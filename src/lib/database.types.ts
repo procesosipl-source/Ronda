@@ -347,6 +347,38 @@ isOneToOne: false
       referencedColumns: ["institution_id","id"]
     }
                   ]
+                },"clinical_record_export": {
+                  Row: {
+                    "addendum_count": number,"completed_at": string | null,"document_count": number,"file_hash": string | null,"id": string,"institution_id": string,"note_count": number,"patient_id": string,"requested_at": string,"requested_by": string,"storage_path": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "addendum_count": number,"completed_at"?: string | null,"document_count": number,"file_hash"?: string | null,"id"?: string,"institution_id": string,"note_count": number,"patient_id": string,"requested_at"?: string,"requested_by": string,"storage_path"?: string | null
+                  }
+                  Update: {
+                    "addendum_count"?: number,"completed_at"?: string | null,"document_count"?: number,"file_hash"?: string | null,"id"?: string,"institution_id"?: string,"note_count"?: number,"patient_id"?: string,"requested_at"?: string,"requested_by"?: string,"storage_path"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clinical_record_export_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clinical_record_export_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "clinical_record_export_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"discipline": {
                   Row: {
                     "code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
@@ -1048,6 +1080,9 @@ isOneToOne: false
 "change_patient_status":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_to_status_id": string }; Returns: boolean
                            },
+"complete_clinical_record_export":
+{ Args: { "p_export_id": string,"p_file_hash": string,"p_storage_path": string }; Returns: undefined
+                           },
 "correct_no_show":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
@@ -1186,6 +1221,9 @@ isOneToOne: false
                            },
 "sign_group_session":
 { Args: { "p_institution_id": string,"p_session_id": string }; Returns: number
+                           },
+"start_clinical_record_export":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: string
                            },
 "undo_appointment_step":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
