@@ -1267,6 +1267,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"nursing_control": {
+                  Row: {
+                    "admission_id": string,"clinical_note_id": string,"created_at": string,"diastolic": number | null,"heart_rate": number | null,"id": string,"institution_id": string,"out_of_range": (string)[],"patient_id": string,"recorded_by": string,"spo2": number | null,"systolic": number | null,"taken_at": string,"temperature": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_id": string,"clinical_note_id": string,"created_at"?: string,"diastolic"?: number | null,"heart_rate"?: number | null,"id"?: string,"institution_id": string,"out_of_range"?: (string)[],"patient_id": string,"recorded_by": string,"spo2"?: number | null,"systolic"?: number | null,"taken_at": string,"temperature"?: number | null
+                  }
+                  Update: {
+                    "admission_id"?: string,"clinical_note_id"?: string,"created_at"?: string,"diastolic"?: number | null,"heart_rate"?: number | null,"id"?: string,"institution_id"?: string,"out_of_range"?: (string)[],"patient_id"?: string,"recorded_by"?: string,"spo2"?: number | null,"systolic"?: number | null,"taken_at"?: string,"temperature"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nursing_control_institution_id_admission_id_fkey"
+      columns: ["institution_id","admission_id"]
+isOneToOne: false
+      referencedRelation: "admission"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "nursing_control_institution_id_clinical_note_id_patient_id_fkey"
+      columns: ["institution_id","clinical_note_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "clinical_note"
+      referencedColumns: ["institution_id","id","patient_id"]
+    },{
+      foreignKeyName: "nursing_control_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "nursing_control_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"patient": {
                   Row: {
                     "address": string | null,"birth_date": string,"chosen_name": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"document_number": string,"document_number_normalized": string | null,"document_type": string,"email": string | null,"first_name": string,"id": string,"institution_id": string,"last_name": string,"phone": string | null,"registered_sex": string | null,"search_text": string | null,"status_id": string,"updated_at": string | null,"updated_by": string | null
@@ -1817,6 +1855,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"vital_sign_range": {
+                  Row: {
+                    "id": string,"institution_id": string,"max_value": number | null,"min_value": number | null,"sign": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"institution_id": string,"max_value"?: number | null,"min_value"?: number | null,"sign": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "id"?: string,"institution_id"?: string,"max_value"?: number | null,"min_value"?: number | null,"sign"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vital_sign_range_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1976,6 +2034,9 @@ isOneToOne: false
               "display_name": string,"last_session_date": string,"patient_id": string
             }[]
                            },
+"nursing_overview":
+{ Args: { "p_institution_id": string }; Returns: Json
+                           },
 "open_patient_document":
 { Args: { "p_document_id": string,"p_institution_id": string }; Returns: string
                            },
@@ -1995,6 +2056,9 @@ isOneToOne: false
                            },
 "patient_medication":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
+                           },
+"patient_nursing_controls":
+{ Args: { "p_days"?: number,"p_institution_id": string,"p_patient_id": string }; Returns: Json
                            },
 "patient_service_on":
 { Args: { "p_date"?: string,"p_institution_id": string,"p_patient_id": string }; Returns: Json
@@ -2018,6 +2082,9 @@ isOneToOne: false
                            },
 "record_involuntary_communication":
 { Args: { "p_admission_id": string,"p_communicated_at": string,"p_institution_id": string,"p_notes"?: string,"p_recipient": string }; Returns: string
+                           },
+"record_nursing_control":
+{ Args: { "p_diastolic"?: number,"p_heart_rate"?: number,"p_institution_id": string,"p_note"?: string,"p_patient_id": string,"p_spo2"?: number,"p_systolic"?: number,"p_taken_at"?: string,"p_temperature"?: number }; Returns: Json
                            },
 "register_authorization_payment":
 { Args: { "p_amount"?: number,"p_authorization_id": string,"p_institution_id": string,"p_paid_on": string }; Returns: boolean
@@ -2084,6 +2151,9 @@ isOneToOne: false
                            },
 "save_service":
 { Args: { "p_code"?: string,"p_institution_id": string,"p_name": string,"p_service_id"?: string,"p_unit": string }; Returns: string
+                           },
+"save_vital_sign_range":
+{ Args: { "p_institution_id": string,"p_max"?: number,"p_min"?: number,"p_sign": string }; Returns: boolean
                            },
 "search_patients":
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {
