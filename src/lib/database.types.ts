@@ -1021,14 +1021,14 @@ isOneToOne: false
                   ]
                 },"payer": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"kind": string,"name": string,"national_code": string | null,"requires_member_number": boolean,"updated_at": string | null,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"kind": string,"name": string,"national_code": string | null,"no_show_consumes_authorization": boolean,"requires_member_number": boolean,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"kind": string,"name": string,"national_code"?: string | null,"requires_member_number"?: boolean,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"kind": string,"name": string,"national_code"?: string | null,"no_show_consumes_authorization"?: boolean,"requires_member_number"?: boolean,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"name"?: string,"national_code"?: string | null,"requires_member_number"?: boolean,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"name"?: string,"national_code"?: string | null,"no_show_consumes_authorization"?: boolean,"requires_member_number"?: boolean,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1037,6 +1037,76 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "institution"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"payer_authorization": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expires_on": string | null,"id": string,"institution_id": string,"paid_amount": number | null,"paid_on": string | null,"patient_id": string,"payer_id": string,"payer_reference": string | null,"period": string,"quantity": number | null,"service_id": string,"status": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_on"?: string | null,"id"?: string,"institution_id": string,"paid_amount"?: number | null,"paid_on"?: string | null,"patient_id": string,"payer_id": string,"payer_reference"?: string | null,"period": string,"quantity"?: number | null,"service_id": string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_on"?: string | null,"id"?: string,"institution_id"?: string,"paid_amount"?: number | null,"paid_on"?: string | null,"patient_id"?: string,"payer_id"?: string,"payer_reference"?: string | null,"period"?: string,"quantity"?: number | null,"service_id"?: string,"status"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payer_authorization_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payer_authorization_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "payer_authorization_institution_id_payer_id_fkey"
+      columns: ["institution_id","payer_id"]
+isOneToOne: false
+      referencedRelation: "payer"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "payer_authorization_institution_id_service_id_fkey"
+      columns: ["institution_id","service_id"]
+isOneToOne: false
+      referencedRelation: "service"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "payer_authorization_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payer_authorization_history": {
+                  Row: {
+                    "authorization_id": string,"changed_at": string,"changed_by": string | null,"from_status": string | null,"id": string,"institution_id": string,"reason": string | null,"to_status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "authorization_id": string,"changed_at"?: string,"changed_by"?: string | null,"from_status"?: string | null,"id"?: string,"institution_id": string,"reason"?: string | null,"to_status": string
+                  }
+                  Update: {
+                    "authorization_id"?: string,"changed_at"?: string,"changed_by"?: string | null,"from_status"?: string | null,"id"?: string,"institution_id"?: string,"reason"?: string | null,"to_status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payer_authorization_history_changed_by_fkey"
+      columns: ["changed_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payer_authorization_history_institution_id_authorization_i_fkey"
+      columns: ["institution_id","authorization_id"]
+isOneToOne: false
+      referencedRelation: "payer_authorization"
+      referencedColumns: ["institution_id","id"]
     }
                   ]
                 },"price_list_item": {
@@ -1258,6 +1328,12 @@ isOneToOne: false
               "user_id": string,"user_name": string
             }[]
                            },
+"authorization_alerts":
+{ Args: { "p_institution_id": string }; Returns: Json
+                           },
+"authorization_board":
+{ Args: { "p_institution_id": string,"p_period": string }; Returns: Json
+                           },
 "cancel_appointment":
 { Args: { "p_appointment_id": string,"p_by_institution": boolean,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
@@ -1357,6 +1433,9 @@ isOneToOne: false
               "access": string,"display_name": string
             }[]
                            },
+"patient_authorizations":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
+                           },
 "patient_service_on":
 { Args: { "p_date"?: string,"p_institution_id": string,"p_patient_id": string }; Returns: Json
                            },
@@ -1368,6 +1447,9 @@ isOneToOne: false
 "record_clinical_record_view":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: boolean
                            },
+"register_authorization_payment":
+{ Args: { "p_amount"?: number,"p_authorization_id": string,"p_institution_id": string,"p_paid_on": string }; Returns: boolean
+                           },
 "register_patient_document":
 { Args: { "p_document_date": string,"p_document_id": string,"p_document_type_id": string,"p_institution_id": string,"p_original_name": string,"p_patient_id": string,"p_title"?: string }; Returns: boolean
                            },
@@ -1377,8 +1459,17 @@ isOneToOne: false
 "remove_holiday":
 { Args: { "p_holiday_id": string,"p_institution_id": string }; Returns: boolean
                            },
+"request_authorization":
+{ Args: { "p_institution_id": string,"p_patient_id": string,"p_period": string,"p_service_id"?: string }; Returns: string
+                           },
+"rerequest_authorization":
+{ Args: { "p_authorization_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
+                           },
 "reschedule_appointment":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_new_starts_at": string,"p_overbook_reason"?: string,"p_site_id"?: string }; Returns: string
+                           },
+"respond_authorization":
+{ Args: { "p_approved": boolean,"p_authorization_id": string,"p_expires_on"?: string,"p_institution_id": string,"p_payer_reference"?: string,"p_quantity"?: number,"p_reason"?: string }; Returns: boolean
                            },
 "save_clinical_note_addendum_draft":
 { Args: { "p_addendum_id"?: string,"p_body": string,"p_institution_id": string,"p_note_id": string }; Returns: string
@@ -1423,6 +1514,9 @@ isOneToOne: false
                            },
 "set_patient_status_billing":
 { Args: { "p_institution_id": string,"p_is_billable": boolean,"p_service_id": string,"p_status_id": string }; Returns: boolean
+                           },
+"set_payer_no_show_rule":
+{ Args: { "p_consumes": boolean,"p_institution_id": string,"p_payer_id": string }; Returns: boolean
                            },
 "set_price":
 { Args: { "p_amount": number,"p_institution_id": string,"p_payer_id": string,"p_service_id": string,"p_valid_from": string }; Returns: string

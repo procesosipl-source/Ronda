@@ -67,7 +67,7 @@ export const menuSections: readonly MenuSection[] = [
   { key: 'groups', label: 'Grupos y talleres', icon: 'users', group: 'admin', roles: ['director', 'coordinator', 'administration', 'professional'], module: 'groups', path: '/grupos' },
   { key: 'admissions', label: 'Internación', icon: 'bed', group: 'admin', roles: ['director', 'coordinator', 'professional', 'nursing'], module: 'inpatient', arrives: 'Llega en la semana 34.' },
   { key: 'medication', label: 'Medicación', icon: 'pill', group: 'admin', roles: ['director', 'coordinator', 'professional', 'nursing'], module: 'medication', arrives: 'Llega en la semana 36.' },
-  { key: 'authorizations', label: 'Autorizaciones', icon: 'fileCheck', group: 'admin', roles: ['director', 'administration'], module: 'coverage', arrives: 'Llega en la semana 24.' },
+  { key: 'authorizations', label: 'Autorizaciones', icon: 'fileCheck', group: 'admin', roles: ['director', 'administration'], module: 'coverage', path: '/autorizaciones' },
   { key: 'billing', label: 'Prefacturación', icon: 'receipt', group: 'admin', roles: ['director', 'administration'], module: 'coverage', arrives: 'Llega en la semana 26.' },
   { key: 'payers', label: 'Obras sociales', icon: 'idCard', group: 'admin', roles: ['director', 'administration'], path: '/obras-sociales' },
   { key: 'services', label: 'Prestaciones y tarifario', icon: 'receipt', group: 'admin', roles: ['director', 'administration'], module: 'coverage', path: '/prestaciones', shortLabel: 'Tarifario' },

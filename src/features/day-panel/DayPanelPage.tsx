@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Modal } from '../../components/Modal'
+import { authorizationAlerts } from '../authorizations/authorizationsApi'
+import { authorizationManagerRoles } from '../authorizations/authorizationRules'
 import { Notice, primaryButtonClass, tertiaryButtonClass } from '../../components/Notice'
 import { secondaryButtonClass, selectClass } from '../../components/Panel'
 import { useAuth } from '../auth/authContext'
@@ -182,7 +185,7 @@ export function DayPanelPage() {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {counters.map((c) => {
           const active = filter === c.filter
           return (
@@ -198,6 +201,7 @@ export function DayPanelPage() {
             </button>
           )
         })}
+        <AuthorizationCounter />
       </div>
 
       {notices}
@@ -780,5 +784,20 @@ function WaitingRoom(props: {
         Nuevo turno
       </button>
     </div>
+  )
+}
+
+/** Cuarto contador (docs/pantallas/panel-del-dia.md): autorizaciones por vencer. Lleva al tablero. */
+function AuthorizationCounter() {
+  const { current } = useInstitution()
+  const enabled = current.modules.includes('coverage') && current.roles.some((r) => authorizationManagerRoles.includes(r.code))
+  const alerts = useQuery({ queryKey: ['authorization-alerts', current.id], enabled, queryFn: () => authorizationAlerts(current.id) })
+  if (!enabled || alerts.data == null) return null
+  const count = alerts.data.expiringSoon
+  return (
+    <Link to="/autorizaciones" className="rounded-card border-2 border-transparent bg-surface px-4 py-3 text-left shadow-card hover:border-line">
+      <span className={`block text-[1.8rem] leading-tight font-semibold tabular-nums ${count > 0 ? 'text-warn' : ''}`}>{count}</span>
+      <span className="text-[0.9rem] text-ink-2">autorizaciones por vencer</span>
+    </Link>
   )
 }
