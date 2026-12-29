@@ -123,7 +123,7 @@ select throws_ok($$ select public.change_medication_order('11111111-1111-1111-11
                  'P0001', 'Ese esquema ya está cerrado: no se cambia.', 'Una versión cerrada no se cambia');
 reset role;
 select ok((select details -> 'before' ->> 'dose' = '1 comprimido' and details -> 'after' ->> 'dose' = '2 comprimidos'
-           from public.audit_log where action_id = (select id from public.audit_action where code = 'medication_changed')), 'La auditoría guarda el antes y el después');
+           from public.audit_log where institution_id = '11111111-1111-1111-1111-111111111111' and action_id = (select id from public.audit_action where code = 'medication_changed')), 'La auditoría guarda el antes y el después');
 select throws_ok($$ update public.medication_order set dose = 'otra' where id = pg_temp.v('o2') $$,
                  '42501', 'Un esquema no se edita: se cambia y queda una versión nueva.', 'La base impide editar un esquema');
 select throws_ok($$ delete from public.medication_order_time where order_id = pg_temp.v('o2') $$,

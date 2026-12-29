@@ -146,7 +146,7 @@ reset role;
 select throws_ok($$ update public.medication_administration set administered_at = now() where id = pg_temp.v('a3') $$,
                  '42501', null, 'Una toma registrada no se edita, ni desde la base');
 select ok((select details ->> 'reason' = 'Cargué la hora del registro' from public.audit_log
-           where action_id = (select id from public.audit_action where code = 'medication_administration_corrected')), 'La corrección queda en la auditoría con el motivo');
+           where institution_id = '11111111-1111-1111-1111-111111111111' and action_id = (select id from public.audit_action where code = 'medication_administration_corrected')), 'La corrección queda en la auditoría con el motivo');
 
 -- Aislamiento.
 select pg_temp.login('a0000000-0000-0000-0000-000000000003');

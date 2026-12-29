@@ -73,7 +73,7 @@ select pg_temp.login('a0000000-0000-0000-0000-000000000007');
 select is(public.record_nursing_control('11111111-1111-1111-1111-111111111111', '70000000-0000-0000-0000-000000000002', 120, 80), null,
           'Con un paciente que no está internado se rechaza');
 reset role;
-select ok(exists (select 1 from public.audit_log where entity = 'nursing_control' and action_id = (select id from public.audit_action where code = 'access_denied')), 'Y queda como acceso denegado');
+select ok(exists (select 1 from public.audit_log where institution_id = '11111111-1111-1111-1111-111111111111' and entity = 'nursing_control' and action_id = (select id from public.audit_action where code = 'access_denied')), 'Y queda como acceso denegado');
 select pg_temp.login('a0000000-0000-0000-0000-000000000003');
 select is(public.record_nursing_control('11111111-1111-1111-1111-111111111111', '70000000-0000-0000-0000-000000000001', 120, 80), null, 'Administración no registra controles');
 select pg_temp.login('a0000000-0000-0000-0000-000000000001');
@@ -110,7 +110,7 @@ select pg_temp.login('a0000000-0000-0000-0000-000000000007');
 select is(public.record_nursing_control('11111111-1111-1111-1111-111111111111', '70000000-0000-0000-0000-000000000001', null, null, 38.5, 80, 88) -> 'outOfRange',
           '["temperature", "spo2"]'::jsonb, 'Marca la temperatura y la saturación fuera de rango');
 reset role;
-select is((select count(*)::integer from public.audit_log where action_id = (select id from public.audit_action where code = 'vital_sign_alert')), 1,
+select is((select count(*)::integer from public.audit_log where institution_id = '11111111-1111-1111-1111-111111111111' and action_id = (select id from public.audit_action where code = 'vital_sign_alert')), 1,
           'El aviso queda en la auditoría');
 select throws_ok($$ update public.clinical_note set body = 'otro' where id = pg_temp.v('c1') $$, null, null, 'El control firmado no se modifica');
 select throws_ok($$ update public.nursing_control set temperature = 36 where clinical_note_id = pg_temp.v('c1') $$, '42501', null, 'Ni sus signos vitales');

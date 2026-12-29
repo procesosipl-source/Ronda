@@ -136,7 +136,7 @@ select is(private.patient_inpatient_days('11111111-1111-1111-1111-111111111111',
                  then private.patient_inpatient_days('11111111-1111-1111-1111-111111111111', '70000000-0000-0000-0000-000000000001', date_trunc('month', now())::date) else 0 end,
           10, 'Se facturan 10 días: cuenta el de ingreso, no el de egreso');
 select is((select count(*)::integer from public.audit_log l join public.audit_action a on a.id = l.action_id
-           where a.code in ('patient_admitted', 'bed_transfer', 'admission_extension', 'patient_discharged')), 6,
+           where l.institution_id = '11111111-1111-1111-1111-111111111111' and a.code in ('patient_admitted', 'bed_transfer', 'admission_extension', 'patient_discharged')), 6,
           'Ingresos, cambio de cama, prórroga y egreso quedan en la auditoría');
 
 -- Aislamiento.
