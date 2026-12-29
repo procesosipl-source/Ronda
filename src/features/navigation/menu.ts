@@ -60,6 +60,7 @@ export function startPath(roles: readonly string[]): '/' | '/panel' | '/mi-dia' 
 export const menuSections: readonly MenuSection[] = [
   { key: 'home', label: 'Inicio', icon: 'home', group: 'daily', roles: homeRoles, path: '/' },
   { key: 'my-day', label: 'Mi día', icon: 'home', group: 'daily', roles: ['professional'], path: '/mi-dia' },
+  { key: 'round', label: 'Ronda', icon: 'pill', group: 'daily', roles: ['director', 'nursing'], module: 'medication', path: '/ronda' },
   { key: 'day-panel', label: 'Panel de turnos', icon: 'clipboard', group: 'daily', roles: everyone, path: '/panel', shortLabel: 'Panel' },
   { key: 'schedule', label: 'Agenda', icon: 'calendar', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception', 'professional'], path: '/agenda' },
   { key: 'patients', label: 'Pacientes', icon: 'user', group: 'daily', roles: everyone, path: '/pacientes' },
@@ -105,6 +106,8 @@ export function groupSections(sections: readonly MenuSection[]): { group: MenuGr
 export function bottomBarSections(roles: readonly string[], activeModules: readonly string[]): MenuSection[] {
   const visible = visibleSections(roles, activeModules)
   const start = visible.find((s) => s.path === startPath(roles))
-  const rest = ['schedule', 'patients'].map((key) => visible.find((s) => s.key === key))
+  // Enfermería tiene la ronda a mano (flujo 15: se usa desde el celular).
+  const keys = roles.includes('nursing') ? ['round', 'schedule', 'patients'] : ['schedule', 'patients']
+  const rest = keys.map((key) => visible.find((s) => s.key === key))
   return [start, ...rest].filter((s): s is MenuSection => s !== undefined)
 }

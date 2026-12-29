@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase'
 import type { PatientMedication } from './medicationRules'
+import type { Round } from './roundRules'
 
 export class MedicationError extends Error {}
 
@@ -117,4 +118,68 @@ export async function currentInpatientOrders(institutionId: string) {
     .not('admission_id', 'is', null)
   if (error !== null) throw new MedicationError(`No pudimos cargar los esquemas. ${connectionError}`)
   return data
+}
+
+// ---------------------------------------------------------------------------
+// Ronda de administración (flujo 15, ADR 0027)
+// ---------------------------------------------------------------------------
+const recordDenied = 'Las tomas las registran Enfermería y Dirección.'
+
+export async function medicationRound(institutionId: string, date?: string): Promise<Round | null> {
+  const { data, error } = await supabase.rpc('medication_round', { p_institution_id: institutionId, p_date: date })
+  if (error !== null) throw toError(error, 'No pudimos cargar la ronda.')
+  return data as unknown as Round | null
+}
+
+export async function recordAdministration(
+  institutionId: string,
+  v: { orderId: string; status: 'administered' | 'not_administered'; scheduledDate?: string; scheduledTime?: string; administeredAt?: string; reasonCode?: string; reasonNote?: string },
+) {
+  const { data, error } = await supabase.rpc('record_administration', {
+    p_institution_id: institutionId,
+    p_order_id: v.orderId,
+    p_status: v.status,
+    p_scheduled_date: v.scheduledDate,
+    p_scheduled_time: v.scheduledTime,
+    p_administered_at: v.administeredAt,
+    p_reason_code: v.reasonCode,
+    p_reason_note: v.reasonNote,
+  })
+  if (error !== null) throw toError(error, 'No pudimos registrar la toma.')
+  if (data === null) throw new MedicationError(recordDenied)
+}
+
+export async function correctAdministrationTime(institutionId: string, administrationId: string, administeredAt: string, reason: string) {
+  const { data, error } = await supabase.rpc('correct_administration_time', {
+    p_institution_id: institutionId,
+    p_administration_id: administrationId,
+    p_administered_at: administeredAt,
+    p_reason: reason,
+  })
+  if (error !== null) throw toError(error, 'No pudimos corregir la hora.')
+  if (data === null) throw new MedicationError(recordDenied)
+}
+
+export interface PatientAdministration {
+  id: string
+  medication: string
+  dose: string
+  route: string
+  version: number
+  scheduledTime: string | null
+  scheduledDate: string | null
+  status: 'administered' | 'not_administered'
+  reasonCode: string | null
+  reasonNote: string | null
+  administeredAt: string | null
+  recordedAt: string
+  recordedBy: string | null
+  replaced: boolean
+  correctionReason: string | null
+}
+
+export async function patientAdministrations(institutionId: string, patientId: string): Promise<PatientAdministration[] | null> {
+  const { data, error } = await supabase.rpc('patient_administrations', { p_institution_id: institutionId, p_patient_id: patientId })
+  if (error !== null) throw toError(error, 'No pudimos cargar las tomas.')
+  return data as unknown as PatientAdministration[] | null
 }

@@ -8,6 +8,7 @@ describe('visibleSections', () => {
   it('Dirección ve todo, incluidas Auditoría y Configuración', () => {
     expect(labels(['director'])).toEqual([
       'Inicio',
+      'Ronda',
       'Panel de turnos',
       'Agenda',
       'Pacientes',
@@ -31,12 +32,13 @@ describe('visibleSections', () => {
   })
 
   it('Enfermería ve internación y medicación, pero no la agenda', () => {
-    expect(labels(['nursing'])).toEqual(['Inicio', 'Panel de turnos', 'Pacientes', 'Internación', 'Medicación', 'Ayuda'])
+    expect(labels(['nursing'])).toEqual(['Inicio', 'Ronda', 'Panel de turnos', 'Pacientes', 'Internación', 'Medicación', 'Ayuda'])
   })
 
   it('con varios roles, las secciones se suman sin repetirse', () => {
     expect(labels(['reception', 'nursing'])).toEqual([
       'Inicio',
+      'Ronda',
       'Panel de turnos',
       'Agenda',
       'Pacientes',
@@ -114,5 +116,13 @@ describe('bottomBarSections', () => {
     expect(labels(['professional'])).toEqual(['Mi día', 'Agenda', 'Pacientes'])
     expect(labels(['reception'])).toEqual(['Panel', 'Agenda', 'Pacientes'])
     expect(labels(['nursing'])).toEqual(['Inicio', 'Pacientes'])
+  })
+})
+
+describe('bottomBarSections con medicación', () => {
+  it('Enfermería tiene la ronda en la barra de abajo; Dirección no', () => {
+    const labels = (roles: string[]) => bottomBarSections(roles, ['medication']).map((s) => s.shortLabel ?? s.label)
+    expect(labels(['nursing'])).toEqual(['Inicio', 'Ronda', 'Pacientes'])
+    expect(labels(['director'])).toEqual(['Inicio', 'Agenda', 'Pacientes'])
   })
 })

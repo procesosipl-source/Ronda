@@ -985,14 +985,14 @@ isOneToOne: false
                   ]
                 },"institution_setting": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"day_close_time": string,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"inpatient_days_warning": number,"institution_id": string,"no_show_correction_days": number,"record_view_audit_minutes": number,"updated_at": string | null,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"day_close_time": string,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"inpatient_days_warning": number,"institution_id": string,"medication_backdate_minutes": number,"medication_early_minutes": number,"medication_late_minutes": number,"no_show_correction_days": number,"record_view_audit_minutes": number,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"inpatient_days_warning"?: number,"institution_id": string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"inpatient_days_warning"?: number,"institution_id": string,"medication_backdate_minutes"?: number,"medication_early_minutes"?: number,"medication_late_minutes"?: number,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"inpatient_days_warning"?: number,"institution_id"?: string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"inpatient_days_warning"?: number,"institution_id"?: string,"medication_backdate_minutes"?: number,"medication_early_minutes"?: number,"medication_late_minutes"?: number,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1046,6 +1046,50 @@ isOneToOne: false
       columns: ["institution_id"]
 isOneToOne: false
       referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"medication_administration": {
+                  Row: {
+                    "administered_at": string | null,"admission_id": string,"correction_reason": string | null,"id": string,"institution_id": string,"order_id": string,"patient_id": string,"reason_code": string | null,"reason_note": string | null,"recorded_at": string,"recorded_by": string,"replaces_id": string | null,"scheduled_date": string | null,"scheduled_time": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "administered_at"?: string | null,"admission_id": string,"correction_reason"?: string | null,"id"?: string,"institution_id": string,"order_id": string,"patient_id": string,"reason_code"?: string | null,"reason_note"?: string | null,"recorded_at"?: string,"recorded_by": string,"replaces_id"?: string | null,"scheduled_date"?: string | null,"scheduled_time"?: string | null,"status": string
+                  }
+                  Update: {
+                    "administered_at"?: string | null,"admission_id"?: string,"correction_reason"?: string | null,"id"?: string,"institution_id"?: string,"order_id"?: string,"patient_id"?: string,"reason_code"?: string | null,"reason_note"?: string | null,"recorded_at"?: string,"recorded_by"?: string,"replaces_id"?: string | null,"scheduled_date"?: string | null,"scheduled_time"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medication_administration_institution_id_admission_id_fkey"
+      columns: ["institution_id","admission_id"]
+isOneToOne: false
+      referencedRelation: "admission"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_administration_institution_id_order_id_fkey"
+      columns: ["institution_id","order_id"]
+isOneToOne: false
+      referencedRelation: "medication_order"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_administration_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_administration_institution_id_replaces_id_fkey"
+      columns: ["institution_id","replaces_id"]
+isOneToOne: false
+      referencedRelation: "medication_administration"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_administration_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
       referencedColumns: ["id"]
     }
                   ]
@@ -1826,6 +1870,9 @@ isOneToOne: false
 "complete_clinical_record_export":
 { Args: { "p_export_id": string,"p_file_hash": string,"p_storage_path": string }; Returns: undefined
                            },
+"correct_administration_time":
+{ Args: { "p_administered_at": string,"p_administration_id": string,"p_institution_id": string,"p_reason": string }; Returns: string
+                           },
 "correct_no_show":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
@@ -1915,6 +1962,9 @@ isOneToOne: false
               "email": string,"full_name": string,"invitation_pending": boolean,"role_codes": (string)[],"user_id": string
             }[]
                            },
+"medication_round":
+{ Args: { "p_date"?: string,"p_institution_id": string }; Returns: Json
+                           },
 "module_enabled":
 { Args: { "p_institution_id": string,"p_module_code": string }; Returns: boolean
                            },
@@ -1933,6 +1983,9 @@ isOneToOne: false
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: {
               "access": string,"display_name": string
             }[]
+                           },
+"patient_administrations":
+{ Args: { "p_days"?: number,"p_institution_id": string,"p_patient_id": string }; Returns: Json
                            },
 "patient_admission":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
@@ -1953,6 +2006,9 @@ isOneToOne: false
 { Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
               "end_time": string,"ends_at": string,"site_id": string,"site_name": string,"slot_date": string,"start_time": string,"starts_at": string
             }[]
+                           },
+"record_administration":
+{ Args: { "p_administered_at"?: string,"p_institution_id": string,"p_order_id": string,"p_reason_code"?: string,"p_reason_note"?: string,"p_scheduled_date"?: string,"p_scheduled_time"?: string,"p_status": string }; Returns: string
                            },
 "record_billing_export":
 { Args: { "p_institution_id": string,"p_payer_id"?: string,"p_period": string }; Returns: boolean

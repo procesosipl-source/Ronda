@@ -22,6 +22,7 @@ import { AuthorizationsPage } from '../features/authorizations/AuthorizationsPag
 import { BillingPage } from '../features/billing/BillingPage'
 import { InpatientPage } from '../features/inpatient/InpatientPage'
 import { MedicationPage } from '../features/medication/MedicationPage'
+import { RoundPage } from '../features/medication/RoundPage'
 import { AppLayout } from './AppLayout'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
       { path: 'prefacturacion', element: <BillingPage /> },
       { path: 'internacion', element: <InpatientPage /> },
       { path: 'medicacion', element: <MedicationPage /> },
+      { path: 'ronda', element: <RoundPage /> },
       { path: 'grupos/:activityId', element: <GroupPage /> },
       { path: 'auditoria', element: <AuditPage /> },
       { path: 'configuracion', element: <SettingsPage /> },

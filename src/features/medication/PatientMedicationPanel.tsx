@@ -18,6 +18,7 @@ import {
   type OrderValues,
 } from './medicationApi'
 import { endReasonLabels, medicationLabel, parseTimes, scheduleLabel, splitOrders, type MedicationOrder } from './medicationRules'
+import { RecentAdministrations } from './RecentAdministrations'
 
 type Dialog = { kind: 'prescribe' } | { kind: 'change'; order: MedicationOrder } | { kind: 'suspend'; order: MedicationOrder } | null
 
@@ -88,6 +89,7 @@ export function PatientMedicationPanel({ patientId }: { patientId: string }) {
           ))}
         </ul>
       )}
+      <RecentAdministrations patientId={patientId} />
       {past.length > 0 && (
         <div className="mt-3">
           <button type="button" onClick={() => setShowPast(!showPast)} className={tertiaryButtonClass}>
