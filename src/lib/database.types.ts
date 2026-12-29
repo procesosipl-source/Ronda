@@ -379,6 +379,126 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"coverage_exception": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"end_reason": string | null,"ended_at": string | null,"ended_by": string | null,"id": string,"institution_id": string,"patient_id": string,"reason": string,"service_id": string,"valid_from": string,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id": string,"patient_id": string,"reason": string,"service_id": string,"valid_from": string,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id"?: string,"patient_id"?: string,"reason"?: string,"service_id"?: string,"valid_from"?: string,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "coverage_exception_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coverage_exception_ended_by_fkey"
+      columns: ["ended_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coverage_exception_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "coverage_exception_institution_id_service_id_fkey"
+      columns: ["institution_id","service_id"]
+isOneToOne: false
+      referencedRelation: "service"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"coverage_rule": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"min_weekly_frequency": number | null,"modality": string,"payer_id": string | null,"payer_operator": string,"position": number,"replaces_id": string | null,"result_kind": string,"service_id": string | null,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"min_weekly_frequency"?: number | null,"modality"?: string,"payer_id"?: string | null,"payer_operator"?: string,"position": number,"replaces_id"?: string | null,"result_kind": string,"service_id"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"min_weekly_frequency"?: number | null,"modality"?: string,"payer_id"?: string | null,"payer_operator"?: string,"position"?: number,"replaces_id"?: string | null,"result_kind"?: string,"service_id"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "coverage_rule_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coverage_rule_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coverage_rule_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coverage_rule_institution_id_payer_id_fkey"
+      columns: ["institution_id","payer_id"]
+isOneToOne: false
+      referencedRelation: "payer"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "coverage_rule_institution_id_replaces_id_fkey"
+      columns: ["institution_id","replaces_id"]
+isOneToOne: false
+      referencedRelation: "coverage_rule"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "coverage_rule_institution_id_service_id_fkey"
+      columns: ["institution_id","service_id"]
+isOneToOne: false
+      referencedRelation: "service"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "coverage_rule_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"coverage_rule_status": {
+                  Row: {
+                    "institution_id": string,"rule_id": string,"status_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"rule_id": string,"status_id": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"rule_id"?: string,"status_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "coverage_rule_status_institution_id_rule_id_fkey"
+      columns: ["institution_id","rule_id"]
+isOneToOne: false
+      referencedRelation: "coverage_rule"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "coverage_rule_status_institution_id_status_id_fkey"
+      columns: ["institution_id","status_id"]
+isOneToOne: false
+      referencedRelation: "patient_status"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
                 },"discipline": {
                   Row: {
                     "code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
@@ -805,14 +925,14 @@ isOneToOne: false
                   ]
                 },"patient_status": {
                   Row: {
-                    "allows_appointments": boolean,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"is_initial": boolean,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
+                    "allows_appointments": boolean,"code": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"is_billable": boolean,"is_initial": boolean,"name": string,"service_id": string | null,"sort_order": number,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "allows_appointments"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"is_initial"?: boolean,"name": string,"sort_order": number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "allows_appointments"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"is_billable"?: boolean,"is_initial"?: boolean,"name": string,"service_id"?: string | null,"sort_order": number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "allows_appointments"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"is_initial"?: boolean,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "allows_appointments"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"is_billable"?: boolean,"is_initial"?: boolean,"name"?: string,"service_id"?: string | null,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -821,6 +941,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "institution"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "patient_status_service_fkey"
+      columns: ["institution_id","service_id"]
+isOneToOne: false
+      referencedRelation: "service"
+      referencedColumns: ["institution_id","id"]
     }
                   ]
                 },"patient_status_history": {
@@ -1165,6 +1291,9 @@ isOneToOne: false
 "deactivate_service":
 { Args: { "p_institution_id": string,"p_service_id": string }; Returns: boolean
                            },
+"delete_coverage_rule":
+{ Args: { "p_institution_id": string,"p_rule_id": string }; Returns: boolean
+                           },
 "discard_clinical_note_addendum_draft":
 { Args: { "p_addendum_id": string,"p_institution_id": string }; Returns: boolean
                            },
@@ -1173,6 +1302,9 @@ isOneToOne: false
                            },
 "end_care_team_member":
 { Args: { "p_institution_id": string,"p_member_id": string,"p_reason"?: string }; Returns: boolean
+                           },
+"end_coverage_exception":
+{ Args: { "p_exception_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
 "end_group_activity":
 { Args: { "p_activity_id": string,"p_institution_id": string }; Returns: boolean
@@ -1209,6 +1341,9 @@ isOneToOne: false
 "module_enabled":
 { Args: { "p_institution_id": string,"p_module_code": string }; Returns: boolean
                            },
+"move_coverage_rule":
+{ Args: { "p_direction": number,"p_institution_id": string,"p_rule_id": string }; Returns: boolean
+                           },
 "my_former_patients":
 { Args: { "p_institution_id": string }; Returns: {
               "display_name": string,"last_session_date": string,"patient_id": string
@@ -1221,6 +1356,9 @@ isOneToOne: false
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: {
               "access": string,"display_name": string
             }[]
+                           },
+"patient_service_on":
+{ Args: { "p_date"?: string,"p_institution_id": string,"p_patient_id": string }; Returns: Json
                            },
 "professional_availability":
 { Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
@@ -1248,6 +1386,9 @@ isOneToOne: false
 "save_clinical_note_draft":
 { Args: { "p_appointment_id"?: string,"p_body": string,"p_institution_id": string,"p_note_id"?: string,"p_patient_id": string }; Returns: string
                            },
+"save_coverage_rule":
+{ Args: { "p_institution_id": string,"p_min_weekly_frequency": number,"p_modality": string,"p_payer_id": string,"p_payer_operator": string,"p_result_kind": string,"p_rule_id"?: string,"p_service_id": string,"p_status_ids": (string)[] }; Returns: string
+                           },
 "save_document_type":
 { Args: { "p_institution_id": string,"p_is_clinical_record": boolean,"p_name": string,"p_type_id"?: string }; Returns: string
                            },
@@ -1268,6 +1409,9 @@ isOneToOne: false
 "set_attendance_settings":
 { Args: { "p_correction_days": number,"p_day_close_time": string,"p_institution_id": string }; Returns: boolean
                            },
+"set_coverage_exception":
+{ Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_service_id": string,"p_valid_from"?: string }; Returns: string
+                           },
 "set_default_appointment_minutes":
 { Args: { "p_institution_id": string,"p_minutes": number }; Returns: boolean
                            },
@@ -1276,6 +1420,9 @@ isOneToOne: false
                            },
 "set_patient_coverage":
 { Args: { "p_institution_id": string,"p_member_number": string,"p_patient_id": string,"p_payer_id": string,"p_valid_from": string }; Returns: boolean
+                           },
+"set_patient_status_billing":
+{ Args: { "p_institution_id": string,"p_is_billable": boolean,"p_service_id": string,"p_status_id": string }; Returns: boolean
                            },
 "set_price":
 { Args: { "p_amount": number,"p_institution_id": string,"p_payer_id": string,"p_service_id": string,"p_valid_from": string }; Returns: string

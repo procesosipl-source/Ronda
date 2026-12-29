@@ -16,6 +16,7 @@ import { openPatientRecord } from '../clinical-notes/clinicalNotesApi'
 import { PatientNotesPanel } from '../clinical-notes/PatientNotesPanel'
 import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
+import { PatientServicePanel } from '../coverage/PatientServicePanel'
 import { PatientDocumentsPanel } from '../documents/PatientDocumentsPanel'
 import {
   contactDataSchema,
@@ -165,6 +166,8 @@ export function PatientPage() {
         <PatientAttendancePanel patientId={p.id} />
 
         <CoveragePanel patientId={p.id} onChange={canEdit ? () => setDialog({ kind: 'coverage' }) : undefined} />
+
+        <PatientServicePanel patientId={p.id} />
 
         <ContactsPanel
           patientId={p.id}

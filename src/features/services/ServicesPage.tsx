@@ -4,6 +4,7 @@ import { FormField } from '../../components/FormField'
 import { Modal } from '../../components/Modal'
 import { Notice, primaryButtonClass, tertiaryButtonClass } from '../../components/Notice'
 import { Panel, secondaryButtonClass, selectClass } from '../../components/Panel'
+import { CoverageRulesPanel } from '../coverage/CoverageRulesPanel'
 import { useInstitution } from '../institutions/institutionContext'
 import { formatDate, todayInMendoza } from '../patients/patientRules'
 import { listPayers } from '../payers/payers'
@@ -136,6 +137,8 @@ export function ServicesPage() {
           </ul>
         )}
       </Panel>
+
+      <CoverageRulesPanel />
 
       <Modal title={dialog?.kind === 'service' && dialog.service ? 'Editar prestación' : 'Agregar prestación'} open={dialog?.kind === 'service'} onClose={() => setDialog(null)}>
         {dialog?.kind === 'service' && <ServiceForm service={dialog.service} onDone={done} />}
