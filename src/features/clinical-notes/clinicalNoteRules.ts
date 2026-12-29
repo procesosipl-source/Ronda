@@ -4,7 +4,8 @@
 import { z } from 'zod'
 
 /** Roles que pueden leer evoluciones. Coincide con private.can_read_clinical_notes (el profesional, solo las de sus equipos). */
-export const clinicalReaderRoles = ['director', 'coordinator', 'professional']
+// Enfermería lee la HC de los internados (ADR 0025); la base vuelve a controlar a quién.
+export const clinicalReaderRoles = ['director', 'coordinator', 'professional', 'nursing']
 
 /** Días hacia atrás que mira el aviso "Faltan evoluciones" de Mi día. */
 export const pendingNotesDays = 7
@@ -176,4 +177,11 @@ export function timelineDisciplines(notes: readonly TimelineNoteLike[]): string[
   const names = new Set<string>()
   for (const note of notes) if (note.signed_at !== null && note.signed_discipline_name !== null) names.add(note.signed_discipline_name)
   return [...names].sort((a, b) => a.localeCompare(b, 'es'))
+}
+
+/** Título de una evolución firmada en la HC. Las de Enfermería son controles (ADR 0028). */
+export function noteKindLabel(note: { group_session_id: string | null; appointment_id: string | null; professional?: { discipline?: { code: string | null } | null } | null }): string {
+  if (note.group_session_id !== null) return 'Encuentro grupal'
+  if (note.professional?.discipline?.code === 'nursing') return 'Control de enfermería'
+  return note.appointment_id === null ? 'Registro sin turno' : 'Sesión'
 }

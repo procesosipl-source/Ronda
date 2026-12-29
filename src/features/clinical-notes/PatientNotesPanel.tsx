@@ -12,7 +12,7 @@ import { getMyProfessional } from '../schedule/agendaApi'
 import { formatLongDay, mendozaDateTime } from '../schedule/agendaRules'
 import { discardDraft, exportRecord, listPatientAddenda, listPatientNotes, recordRecordView, type ClinicalNote, type ClinicalNoteAddendum } from './clinicalNotesApi'
 import { listPatientDocuments, openDocumentInNewTab, type PatientDocument } from '../documents/documentsApi'
-import { addendaByNote, buildTimeline, clinicalReaderRoles, documentsFilter, firstOfTimeline, shortHash, sortNotes, timelineDisciplines, timelineSize } from './clinicalNoteRules'
+import { addendaByNote, buildTimeline, clinicalReaderRoles, documentsFilter, firstOfTimeline, noteKindLabel, shortHash, sortNotes, timelineDisciplines, timelineSize } from './clinicalNoteRules'
 import { NoteEditor } from './NoteEditor'
 
 /** Registros de la HC que se ven al abrirla; el resto, con "Ver toda la historia clínica". */
@@ -353,7 +353,7 @@ function SignedCard(props: {
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="font-semibold">{note.group_session_id !== null ? 'Encuentro grupal' : note.appointment_id === null ? 'Registro sin turno' : 'Sesión'}</p>
+            <p className="font-semibold">{noteKindLabel(note)}</p>
             <p className="text-[0.84rem] text-ink-2">{signer(note)}</p>
           </div>
           {props.onAddendum !== undefined && props.draft === null && (

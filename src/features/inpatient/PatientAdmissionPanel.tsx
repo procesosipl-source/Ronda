@@ -21,7 +21,7 @@ export function PatientAdmissionPanel({ patientId }: { patientId: string }) {
   const tone = warningTone[a.days.warning]
   return (
     <Panel
-      title={open ? 'Internado' : 'Última internación'}
+      title={open ? 'Internación en curso' : 'Última internación'}
       action={
         <Link to="/internacion" className={tertiaryButtonClass}>
           Ver internación

@@ -34,7 +34,9 @@ export function MedicationPage() {
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {inpatients.map(({ bed, admission }) => {
-            const mine = (orders.data ?? []).filter((o) => o.patient_id === admission.patientId)
+            const mine = (orders.data ?? [])
+              .filter((o) => o.patient_id === admission.patientId)
+              .sort((a, b) => Number(a.is_prn) - Number(b.is_prn) || a.medication.name.localeCompare(b.medication.name, 'es'))
             return (
               <Panel
                 key={admission.id}
@@ -100,7 +102,7 @@ function CatalogPanel() {
         <div className="flex-1">
           <FormField id="medPresentation" label="Presentación (opcional)" inputProps={{ value: presentation, placeholder: '50 mg', onChange: (e) => setPresentation(e.target.value) }} />
         </div>
-        <button type="submit" disabled={name.trim() === '' || mutation.isPending} className={primaryButtonClass}>
+        <button type="submit" disabled={name.trim() === '' || mutation.isPending} className={`${primaryButtonClass} shrink-0 px-5`}>
           Agregar
         </button>
       </form>
