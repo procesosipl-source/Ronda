@@ -10,6 +10,7 @@ import { getDefaultAppointmentMinutes, setDefaultAppointmentMinutes } from '../s
 import { sessionTypeEditorRoles } from '../schedule/appointmentsApi'
 import { SessionTypesPanel } from '../schedule/SessionTypesPanel'
 import { DocumentTypesPanel } from '../documents/DocumentTypesPanel'
+import { ImportPanel } from '../import/ImportPanel'
 import { formatMinutes } from '../schedule/agendaRules'
 import { HolidaysPanel, SiteBlocksPanel } from '../schedule/AgendaSettingsPanels'
 import { agendaManagerRoles } from '../schedule/blocksApi'
@@ -53,6 +54,7 @@ export function SettingsPage() {
       {isDirector && <AttendanceSettingsPanel onDone={setToast} />}
       {canEditSessionTypes && <SessionTypesPanel onDone={setToast} />}
       {isDirector && <DocumentTypesPanel onDone={setToast} />}
+      {isDirector && <ImportPanel />}
       {canManageAgenda && <HolidaysPanel onDone={setToast} />}
       {canManageAgenda && <SiteBlocksPanel onDone={setToast} />}
       {isDirector && <ModulesPanel />}

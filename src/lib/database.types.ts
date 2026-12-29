@@ -739,6 +739,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"import_mapping": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"institution_id": string,"kind": string,"source_key": string,"source_text": string,"target_id": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"kind": string,"source_key": string,"source_text": string,"target_id": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"source_key"?: string,"source_text"?: string,"target_id"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_mapping_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "import_mapping_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "import_mapping_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"import_run": {
+                  Row: {
+                    "applied": boolean,"created_at": string,"created_by": string | null,"created_count": number,"error_count": number,"existing_count": number,"file_name": string | null,"id": string,"institution_id": string,"kind": string,"report": NonNullable<Json>,"total_rows": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied": boolean,"created_at"?: string,"created_by"?: string | null,"created_count": number,"error_count": number,"existing_count": number,"file_name"?: string | null,"id"?: string,"institution_id": string,"kind": string,"report": NonNullable<Json>,"total_rows": number
+                  }
+                  Update: {
+                    "applied"?: boolean,"created_at"?: string,"created_by"?: string | null,"created_count"?: number,"error_count"?: number,"existing_count"?: number,"file_name"?: string | null,"id"?: string,"institution_id"?: string,"kind"?: string,"report"?: NonNullable<Json>,"total_rows"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "import_run_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "import_run_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"institution": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"legal_name": string | null,"name": string,"tax_id": string | null,"timezone": string,"updated_at": string | null,"updated_by": string | null
@@ -1496,6 +1554,12 @@ isOneToOne: false
 "hidden_clinical_document_count":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: number
                            },
+"import_authorizations":
+{ Args: { "p_apply": boolean,"p_file_name": string,"p_institution_id": string,"p_rows": Json }; Returns: Json
+                           },
+"import_patients":
+{ Args: { "p_apply": boolean,"p_file_name": string,"p_institution_id": string,"p_rows": Json }; Returns: Json
+                           },
 "invite_member":
 { Args: { "p_email": string,"p_full_name": string,"p_institution_id": string,"p_role_codes": (string)[] }; Returns: string
                            },
@@ -1590,6 +1654,9 @@ isOneToOne: false
                            },
 "save_group_session":
 { Args: { "p_absent"?: (string)[],"p_activity_id": string,"p_institution_id": string,"p_observation": string,"p_present"?: (string)[],"p_session_date": string,"p_topic": string }; Returns: string
+                           },
+"save_import_mapping":
+{ Args: { "p_institution_id": string,"p_kind": string,"p_source_text": string,"p_target_id": string }; Returns: boolean
                            },
 "save_service":
 { Args: { "p_code"?: string,"p_institution_id": string,"p_name": string,"p_service_id"?: string,"p_unit": string }; Returns: string
