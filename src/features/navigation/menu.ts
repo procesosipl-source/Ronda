@@ -66,7 +66,7 @@ export const menuSections: readonly MenuSection[] = [
   { key: 'professionals', label: 'Profesionales', icon: 'stethoscope', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception'], path: '/profesionales' },
   { key: 'groups', label: 'Grupos y talleres', icon: 'users', group: 'admin', roles: ['director', 'coordinator', 'administration', 'professional'], module: 'groups', path: '/grupos' },
   { key: 'admissions', label: 'Internación', icon: 'bed', group: 'admin', roles: ['director', 'coordinator', 'administration', 'professional', 'nursing'], module: 'inpatient', path: '/internacion' },
-  { key: 'medication', label: 'Medicación', icon: 'pill', group: 'admin', roles: ['director', 'coordinator', 'professional', 'nursing'], module: 'medication', arrives: 'Llega en la semana 36.' },
+  { key: 'medication', label: 'Medicación', icon: 'pill', group: 'admin', roles: ['director', 'coordinator', 'professional', 'nursing'], module: 'medication', path: '/medicacion' },
   { key: 'authorizations', label: 'Autorizaciones', icon: 'fileCheck', group: 'admin', roles: ['director', 'administration'], module: 'coverage', path: '/autorizaciones' },
   { key: 'billing', label: 'Prefacturación', icon: 'receipt', group: 'admin', roles: ['director', 'administration'], module: 'coverage', path: '/prefacturacion' },
   { key: 'payers', label: 'Obras sociales', icon: 'idCard', group: 'admin', roles: ['director', 'administration'], path: '/obras-sociales' },

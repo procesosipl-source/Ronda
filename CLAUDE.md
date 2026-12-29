@@ -12,7 +12,7 @@ Usuarios: dirección, administración, profesionales (psicología, psiquiatría,
 
 ## Estado actual
 
-Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) Panel de turnos con el día del turno (semana 13), celular: Mi día, Sala de espera y barra de abajo (semana 14) y asistencia y ausentes, con cierre del día automático (semana 15). Agenda y turnos terminado. Registro clínico: evolución en borrador y firma (semana 16), adendas y quién ve la HC (semana 17), HC cronológica y auditoría de lectura (semana 18), documentos (semana 19), grupos y talleres (semana 20), PDF de la HC (semana 21) y prestaciones y tarifario (semana 22); siguen las reglas de cobertura (semana 23). **Plan acelerado (23/12/2026):** todo construido y la producción técnica lista el 31/12/2026; el calendario día por día está al principio de `docs/plan.md`. El orden previsto es:
+Fundaciones y datos maestros terminados (semanas 1 a 9, Hito 1): instituciones, usuarios, roles, auditoría, módulos, pacientes, obras sociales, profesionales con horarios y equipo tratante. Agenda: disponibilidad calculada (semana 10), turnos con series (semana 11) y bloqueos, feriados, cancelar y reprogramar (semana 12) Panel de turnos con el día del turno (semana 13), celular: Mi día, Sala de espera y barra de abajo (semana 14) y asistencia y ausentes, con cierre del día automático (semana 15). Agenda y turnos terminado. Registro clínico: evolución en borrador y firma (semana 16), adendas y quién ve la HC (semana 17), HC cronológica y auditoría de lectura (semana 18), documentos (semana 19), grupos y talleres (semana 20), PDF de la HC (semana 21). Coberturas y prefacturación terminado: prestaciones y tarifario (22), reglas de cobertura (23), autorizaciones y su tablero (24 y 25), prefacturación, exportación y cierre de período (26 y 27) e importador (28). Internación: camas, ingreso, prórrogas y egreso (33 a 35). Medicación: esquema versionado con horarios como filas y tomas a demanda (36 y 37); siguen la ronda de administración, la corrección de la hora y los controles de enfermería (38 a 40). **Plan acelerado (23/12/2026):** todo construido y la producción técnica lista el 31/12/2026; el calendario día por día está al principio de `docs/plan.md`. El orden previsto es:
 
 1. Fundaciones: estructura del proyecto, instituciones, usuarios, roles, auditoría.
 2. Datos maestros: pacientes, profesionales, obras sociales, prestaciones, tarifario.
@@ -108,14 +108,14 @@ No agregues dependencias nuevas sin explicarme para qué y qué alternativa desc
 | Encuentro | `group_session` | Una ocurrencia de la actividad grupal, con asistencia por paciente. Al firmarlo (`sign_group_session()`) cada presente recibe una evolución "Grupal". |
 | Internación | `admission` | Episodio de internación con ingreso, egreso y días autorizados. |
 | Cama | `bed` | Cama dentro de una habitación (`room`). |
-| Esquema de medicación | `medication_order` | Indicación médica: medicamento, dosis, vía, horarios, vigencia. |
+| Esquema de medicación | `medication_order` | Indicación: medicamento (`medication`), dosis, vía (`medication_route`), horarios (`medication_order_time`, uno por fila) o a demanda, vigencia. No se edita: cambiarlo crea la versión siguiente (ADR 0002 y 0026). Indican Dirección y el equipo tratante de una disciplina con `can_prescribe`. |
 | Administración | `medication_administration` | Registro de cada toma: administrada o no, con motivo. |
 | Obra social | `payer` | Obra social, prepaga o Particular. Catálogo propio de cada institución, con código RNOS opcional. |
 | Cobertura | `patient_coverage` | Obra social y número de afiliado del paciente, con vigencia. Una sola vigente; cambiarla cierra la anterior. |
 | Prestación | `service` | Lo que se factura (consulta, módulo, día de internación). |
 | Tarifario | `price_list_item` | Precio de una prestación para una obra social, con vigencia desde/hasta. |
 | Regla de cobertura | `coverage_rule` | Regla ordenada que define qué prestación se presenta según obra social, estado y modalidad. Sin coincidencia → "No definido". |
-| Autorización | `authorization` | Pedido a una obra social: Solicitada → Autorizada / No autorizada → Presentada → Cobrada. |
+| Autorización | `payer_authorization` | Pedido mensual a una obra social por paciente y prestación: Solicitada → Autorizada / No autorizada → Presentada → Cobrada, con historial (ADR 0022). |
 | Período de facturación | `billing_period` | Mes que se prefactura y se cierra. Cerrado = no modificable. |
 | Documento | `patient_document` | Archivo asociado a un paciente, en el bucket privado `patient-documents`. Se anula, no se borra. Se abre con `open_patient_document()`, que da un pase de dos minutos (ADR 0017). |
 | Tipo de documento | `document_type` | Catálogo de la institución. Dice si los documentos de ese tipo forman parte de la historia clínica. |

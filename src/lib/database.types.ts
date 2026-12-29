@@ -737,14 +737,14 @@ isOneToOne: false
                   ]
                 },"discipline": {
                   Row: {
-                    "code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
+                    "can_prescribe": boolean,"code": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "can_prescribe"?: boolean,"code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "can_prescribe"?: boolean,"code"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1027,6 +1027,128 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "admission"
       referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"medication": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"presentation": string | null,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"presentation"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"presentation"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medication_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"medication_order": {
+                  Row: {
+                    "admission_id": string | null,"created_at": string,"created_by": string | null,"dose": string,"end_note": string | null,"end_reason": string | null,"ended_by": string | null,"id": string,"institution_id": string,"instructions": string | null,"is_prn": boolean,"lineage_id": string,"medication_id": string,"patient_id": string,"prescriber_id": string,"prn_indication": string | null,"replaces_id": string | null,"route_id": string,"valid_from": string,"valid_to": string | null,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"dose": string,"end_note"?: string | null,"end_reason"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id": string,"instructions"?: string | null,"is_prn"?: boolean,"lineage_id": string,"medication_id": string,"patient_id": string,"prescriber_id": string,"prn_indication"?: string | null,"replaces_id"?: string | null,"route_id": string,"valid_from": string,"valid_to"?: string | null,"version"?: number
+                  }
+                  Update: {
+                    "admission_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"dose"?: string,"end_note"?: string | null,"end_reason"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id"?: string,"instructions"?: string | null,"is_prn"?: boolean,"lineage_id"?: string,"medication_id"?: string,"patient_id"?: string,"prescriber_id"?: string,"prn_indication"?: string | null,"replaces_id"?: string | null,"route_id"?: string,"valid_from"?: string,"valid_to"?: string | null,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medication_order_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "medication_order_ended_by_fkey"
+      columns: ["ended_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "medication_order_institution_id_admission_id_fkey"
+      columns: ["institution_id","admission_id"]
+isOneToOne: false
+      referencedRelation: "admission"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_order_institution_id_medication_id_fkey"
+      columns: ["institution_id","medication_id"]
+isOneToOne: false
+      referencedRelation: "medication"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_order_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_order_institution_id_prescriber_id_fkey"
+      columns: ["institution_id","prescriber_id"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_order_institution_id_replaces_id_fkey"
+      columns: ["institution_id","replaces_id"]
+isOneToOne: false
+      referencedRelation: "medication_order"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "medication_order_institution_id_route_id_fkey"
+      columns: ["institution_id","route_id"]
+isOneToOne: false
+      referencedRelation: "medication_route"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"medication_order_time": {
+                  Row: {
+                    "institution_id": string,"order_id": string,"time_of_day": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "institution_id": string,"order_id": string,"time_of_day": string
+                  }
+                  Update: {
+                    "institution_id"?: string,"order_id"?: string,"time_of_day"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medication_order_time_institution_id_order_id_fkey"
+      columns: ["institution_id","order_id"]
+isOneToOne: false
+      referencedRelation: "medication_order"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"medication_route": {
+                  Row: {
+                    "code": string,"created_at": string,"deleted_at": string | null,"id": string,"institution_id": string,"name": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"institution_id": string,"name": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "medication_route_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
     }
                   ]
                 },"membership": {
@@ -1692,6 +1814,9 @@ isOneToOne: false
 "cancel_appointment":
 { Args: { "p_appointment_id": string,"p_by_institution": boolean,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
+"change_medication_order":
+{ Args: { "p_dose": string,"p_institution_id": string,"p_instructions"?: string,"p_is_prn"?: boolean,"p_order_id": string,"p_prescriber_id"?: string,"p_prn_indication"?: string,"p_route_id": string,"p_times": (string)[] }; Returns: string
+                           },
 "change_patient_status":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_to_status_id": string }; Returns: boolean
                            },
@@ -1815,8 +1940,14 @@ isOneToOne: false
 "patient_authorizations":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
                            },
+"patient_medication":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
+                           },
 "patient_service_on":
 { Args: { "p_date"?: string,"p_institution_id": string,"p_patient_id": string }; Returns: Json
+                           },
+"prescribe_medication":
+{ Args: { "p_dose": string,"p_institution_id": string,"p_instructions"?: string,"p_is_prn"?: boolean,"p_medication_id": string,"p_patient_id": string,"p_prescriber_id"?: string,"p_prn_indication"?: string,"p_route_id": string,"p_times": (string)[] }; Returns: string
                            },
 "professional_availability":
 { Args: { "p_from": string,"p_institution_id": string,"p_professional_id": string,"p_to": string }; Returns: {
@@ -1889,6 +2020,9 @@ isOneToOne: false
 "save_import_mapping":
 { Args: { "p_institution_id": string,"p_kind": string,"p_source_text": string,"p_target_id": string }; Returns: boolean
                            },
+"save_medication":
+{ Args: { "p_institution_id": string,"p_medication_id"?: string,"p_name": string,"p_presentation"?: string }; Returns: string
+                           },
 "save_room":
 { Args: { "p_institution_id": string,"p_name": string,"p_room_id"?: string,"p_site_id": string }; Returns: string
                            },
@@ -1938,6 +2072,9 @@ isOneToOne: false
                            },
 "start_clinical_record_export":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: string
+                           },
+"suspend_medication_order":
+{ Args: { "p_institution_id": string,"p_order_id": string,"p_reason": string }; Returns: boolean
                            },
 "transfer_bed":
 { Args: { "p_admission_id": string,"p_bed_id": string,"p_institution_id": string }; Returns: boolean

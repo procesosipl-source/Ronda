@@ -18,6 +18,7 @@ import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
 import { PatientServicePanel } from '../coverage/PatientServicePanel'
 import { PatientAdmissionPanel } from '../inpatient/PatientAdmissionPanel'
+import { PatientMedicationPanel } from '../medication/PatientMedicationPanel'
 import { PatientDocumentsPanel } from '../documents/PatientDocumentsPanel'
 import {
   contactDataSchema,
@@ -152,6 +153,8 @@ export function PatientPage() {
         </Panel>
 
         <PatientAdmissionPanel patientId={p.id} />
+
+        <PatientMedicationPanel patientId={p.id} />
 
         <CareTeamPanel patientId={p.id} patientName={displayName(p)} />
 
