@@ -23,7 +23,89 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "agenda_block": {
+            "admission": {
+                  Row: {
+                    "admission_kind": string,"admitted_at": string,"authorized_days": number | null,"created_at": string,"created_by": string | null,"discharge_kind": string | null,"discharge_reason": string | null,"discharged_at": string | null,"discharged_by": string | null,"id": string,"indicated_by": string | null,"institution_id": string,"patient_id": string,"payer_id": string | null,"pending_authorization": boolean,"reason": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_kind"?: string,"admitted_at": string,"authorized_days"?: number | null,"created_at"?: string,"created_by"?: string | null,"discharge_kind"?: string | null,"discharge_reason"?: string | null,"discharged_at"?: string | null,"discharged_by"?: string | null,"id"?: string,"indicated_by"?: string | null,"institution_id": string,"patient_id": string,"payer_id"?: string | null,"pending_authorization"?: boolean,"reason": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "admission_kind"?: string,"admitted_at"?: string,"authorized_days"?: number | null,"created_at"?: string,"created_by"?: string | null,"discharge_kind"?: string | null,"discharge_reason"?: string | null,"discharged_at"?: string | null,"discharged_by"?: string | null,"id"?: string,"indicated_by"?: string | null,"institution_id"?: string,"patient_id"?: string,"payer_id"?: string | null,"pending_authorization"?: boolean,"reason"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_discharged_by_fkey"
+      columns: ["discharged_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_institution_id_indicated_by_fkey"
+      columns: ["institution_id","indicated_by"]
+isOneToOne: false
+      referencedRelation: "professional"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "admission_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "admission_institution_id_payer_id_fkey"
+      columns: ["institution_id","payer_id"]
+isOneToOne: false
+      referencedRelation: "payer"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "admission_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"admission_extension": {
+                  Row: {
+                    "admission_id": string,"approved_days": number | null,"id": string,"institution_id": string,"reason": string,"requested_at": string,"requested_by": string | null,"requested_days": number,"responded_at": string | null,"responded_by": string | null,"response_reason": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_id": string,"approved_days"?: number | null,"id"?: string,"institution_id": string,"reason": string,"requested_at"?: string,"requested_by"?: string | null,"requested_days": number,"responded_at"?: string | null,"responded_by"?: string | null,"response_reason"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "admission_id"?: string,"approved_days"?: number | null,"id"?: string,"institution_id"?: string,"reason"?: string,"requested_at"?: string,"requested_by"?: string | null,"requested_days"?: number,"responded_at"?: string | null,"responded_by"?: string | null,"response_reason"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admission_extension_institution_id_admission_id_fkey"
+      columns: ["institution_id","admission_id"]
+isOneToOne: false
+      referencedRelation: "admission"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "admission_extension_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admission_extension_responded_by_fkey"
+      columns: ["responded_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agenda_block": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"ends_at": string,"id": string,"institution_id": string,"professional_id": string | null,"reason": string,"site_id": string | null,"starts_at": string,"updated_at": string | null,"updated_by": string | null
                   }
@@ -231,6 +313,70 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "user_profile"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"bed": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"room_id": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"room_id": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"room_id"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bed_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bed_institution_id_room_id_fkey"
+      columns: ["institution_id","room_id"]
+isOneToOne: false
+      referencedRelation: "room"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
+                },"bed_occupancy": {
+                  Row: {
+                    "admission_id": string,"bed_id": string,"created_by": string | null,"end_reason": string | null,"ended_at": string | null,"ended_by": string | null,"id": string,"institution_id": string,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_id": string,"bed_id": string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id": string,"started_at": string
+                  }
+                  Update: {
+                    "admission_id"?: string,"bed_id"?: string,"created_by"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"ended_by"?: string | null,"id"?: string,"institution_id"?: string,"started_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bed_occupancy_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bed_occupancy_ended_by_fkey"
+      columns: ["ended_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bed_occupancy_institution_id_admission_id_fkey"
+      columns: ["institution_id","admission_id"]
+isOneToOne: false
+      referencedRelation: "admission"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "bed_occupancy_institution_id_bed_id_fkey"
+      columns: ["institution_id","bed_id"]
+isOneToOne: false
+      referencedRelation: "bed"
+      referencedColumns: ["institution_id","id"]
     }
                   ]
                 },"billing_period": {
@@ -839,14 +985,14 @@ isOneToOne: false
                   ]
                 },"institution_setting": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"day_close_time": string,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"no_show_correction_days": number,"record_view_audit_minutes": number,"updated_at": string | null,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"day_close_time": string,"default_appointment_minutes": number,"deleted_at": string | null,"deleted_by": string | null,"id": string,"inpatient_days_warning": number,"institution_id": string,"no_show_correction_days": number,"record_view_audit_minutes": number,"updated_at": string | null,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"inpatient_days_warning"?: number,"institution_id": string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"day_close_time"?: string,"default_appointment_minutes"?: number,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"inpatient_days_warning"?: number,"institution_id"?: string,"no_show_correction_days"?: number,"record_view_audit_minutes"?: number,"updated_at"?: string | null,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -855,6 +1001,32 @@ isOneToOne: false
 isOneToOne: true
       referencedRelation: "institution"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"involuntary_communication": {
+                  Row: {
+                    "admission_id": string,"communicated_at": string,"created_at": string,"created_by": string | null,"id": string,"institution_id": string,"notes": string | null,"recipient": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admission_id": string,"communicated_at": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id": string,"notes"?: string | null,"recipient": string
+                  }
+                  Update: {
+                    "admission_id"?: string,"communicated_at"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"institution_id"?: string,"notes"?: string | null,"recipient"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "involuntary_communication_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "involuntary_communication_institution_id_admission_id_fkey"
+      columns: ["institution_id","admission_id"]
+isOneToOne: false
+      referencedRelation: "admission"
+      referencedColumns: ["institution_id","id"]
     }
                   ]
                 },"membership": {
@@ -1341,6 +1513,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"room": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"institution_id": string,"name": string,"site_id": string,"updated_at": string | null,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id": string,"name": string,"site_id": string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"institution_id"?: string,"name"?: string,"site_id"?: string,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "room_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "room_institution_id_site_id_fkey"
+      columns: ["institution_id","site_id"]
+isOneToOne: false
+      referencedRelation: "site"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
                 },"schedule_template": {
                   Row: {
                     "created_at": string,"created_by": string | null,"end_time": string,"ended_at": string | null,"ended_by": string | null,"id": string,"institution_id": string,"professional_id": string,"site_id": string,"start_time": string,"valid_from": string,"valid_to": string | null,"weekday": number
@@ -1468,6 +1666,9 @@ isOneToOne: false
 "add_schedule_template":
 { Args: { "p_end_time": string,"p_institution_id": string,"p_professional_id": string,"p_site_id": string,"p_start_time": string,"p_valid_from"?: string,"p_weekday": number }; Returns: string
                            },
+"admit_patient":
+{ Args: { "p_admission_kind"?: string,"p_admitted_at"?: string,"p_authorized_days"?: number,"p_bed_id": string,"p_indicated_by"?: string,"p_institution_id": string,"p_patient_id": string,"p_reason": string }; Returns: string
+                           },
 "advance_appointment":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_step": string,"p_via"?: string }; Returns: boolean
                            },
@@ -1481,6 +1682,9 @@ isOneToOne: false
                            },
 "authorization_board":
 { Args: { "p_institution_id": string,"p_period": string }; Returns: Json
+                           },
+"bed_map":
+{ Args: { "p_institution_id": string }; Returns: Json
                            },
 "billing_preview":
 { Args: { "p_institution_id": string,"p_period": string }; Returns: Json
@@ -1512,6 +1716,9 @@ isOneToOne: false
 "create_patient":
 { Args: { "p_birth_date": string,"p_chosen_name"?: string,"p_document_number": string,"p_document_type": string,"p_email"?: string,"p_first_name": string,"p_institution_id": string,"p_last_name": string,"p_member_number"?: string,"p_payer_id"?: string,"p_phone"?: string,"p_registered_sex"?: string }; Returns: string
                            },
+"deactivate_bed":
+{ Args: { "p_bed_id": string,"p_institution_id": string }; Returns: boolean
+                           },
 "deactivate_document_type":
 { Args: { "p_institution_id": string,"p_type_id": string }; Returns: boolean
                            },
@@ -1529,6 +1736,12 @@ isOneToOne: false
                            },
 "discard_clinical_note_draft":
 { Args: { "p_institution_id": string,"p_note_id": string }; Returns: boolean
+                           },
+"discharge_patient":
+{ Args: { "p_admission_id": string,"p_discharged_at"?: string,"p_institution_id": string,"p_kind": string,"p_reason": string }; Returns: Json
+                           },
+"discharge_preview":
+{ Args: { "p_admission_id": string,"p_institution_id": string }; Returns: Json
                            },
 "end_care_team_member":
 { Args: { "p_institution_id": string,"p_member_id": string,"p_reason"?: string }; Returns: boolean
@@ -1559,6 +1772,9 @@ isOneToOne: false
                            },
 "import_patients":
 { Args: { "p_apply": boolean,"p_file_name": string,"p_institution_id": string,"p_rows": Json }; Returns: Json
+                           },
+"inpatient_alerts":
+{ Args: { "p_institution_id": string }; Returns: Json
                            },
 "invite_member":
 { Args: { "p_email": string,"p_full_name": string,"p_institution_id": string,"p_role_codes": (string)[] }; Returns: string
@@ -1593,6 +1809,9 @@ isOneToOne: false
               "access": string,"display_name": string
             }[]
                            },
+"patient_admission":
+{ Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
+                           },
 "patient_authorizations":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: Json
                            },
@@ -1610,6 +1829,9 @@ isOneToOne: false
 "record_clinical_record_view":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: boolean
                            },
+"record_involuntary_communication":
+{ Args: { "p_admission_id": string,"p_communicated_at": string,"p_institution_id": string,"p_notes"?: string,"p_recipient": string }; Returns: string
+                           },
 "register_authorization_payment":
 { Args: { "p_amount"?: number,"p_authorization_id": string,"p_institution_id": string,"p_paid_on": string }; Returns: boolean
                            },
@@ -1625,6 +1847,9 @@ isOneToOne: false
 "reopen_billing_period":
 { Args: { "p_institution_id": string,"p_period": string,"p_reason": string }; Returns: boolean
                            },
+"request_admission_extension":
+{ Args: { "p_admission_id": string,"p_days": number,"p_institution_id": string,"p_reason": string }; Returns: string
+                           },
 "request_authorization":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_period": string,"p_service_id"?: string }; Returns: string
                            },
@@ -1634,8 +1859,14 @@ isOneToOne: false
 "reschedule_appointment":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_new_starts_at": string,"p_overbook_reason"?: string,"p_site_id"?: string }; Returns: string
                            },
+"respond_admission_extension":
+{ Args: { "p_approved": boolean,"p_days"?: number,"p_extension_id": string,"p_institution_id": string,"p_reason"?: string }; Returns: boolean
+                           },
 "respond_authorization":
 { Args: { "p_approved": boolean,"p_authorization_id": string,"p_expires_on"?: string,"p_institution_id": string,"p_payer_reference"?: string,"p_quantity"?: number,"p_reason"?: string }; Returns: boolean
+                           },
+"save_bed":
+{ Args: { "p_bed_id"?: string,"p_institution_id": string,"p_name": string,"p_room_id": string }; Returns: string
                            },
 "save_clinical_note_addendum_draft":
 { Args: { "p_addendum_id"?: string,"p_body": string,"p_institution_id": string,"p_note_id": string }; Returns: string
@@ -1658,6 +1889,9 @@ isOneToOne: false
 "save_import_mapping":
 { Args: { "p_institution_id": string,"p_kind": string,"p_source_text": string,"p_target_id": string }; Returns: boolean
                            },
+"save_room":
+{ Args: { "p_institution_id": string,"p_name": string,"p_room_id"?: string,"p_site_id": string }; Returns: string
+                           },
 "save_service":
 { Args: { "p_code"?: string,"p_institution_id": string,"p_name": string,"p_service_id"?: string,"p_unit": string }; Returns: string
                            },
@@ -1665,6 +1899,9 @@ isOneToOne: false
 { Args: { "p_institution_id": string,"p_limit"?: number,"p_query": string }; Returns: {
               "birth_date": string,"chosen_name": string,"document_number": string,"document_type": string,"first_name": string,"id": string,"last_name": string,"status_name": string
             }[]
+                           },
+"set_admission_authorized_days":
+{ Args: { "p_admission_id": string,"p_days": number,"p_institution_id": string }; Returns: boolean
                            },
 "set_attendance_settings":
 { Args: { "p_correction_days": number,"p_day_close_time": string,"p_institution_id": string }; Returns: boolean
@@ -1701,6 +1938,9 @@ isOneToOne: false
                            },
 "start_clinical_record_export":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: string
+                           },
+"transfer_bed":
+{ Args: { "p_admission_id": string,"p_bed_id": string,"p_institution_id": string }; Returns: boolean
                            },
 "undo_appointment_step":
 { Args: { "p_appointment_id": string,"p_institution_id": string,"p_reason": string }; Returns: boolean

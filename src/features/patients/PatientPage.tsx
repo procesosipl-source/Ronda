@@ -17,6 +17,7 @@ import { PatientNotesPanel } from '../clinical-notes/PatientNotesPanel'
 import { PatientAppointmentsPanel } from '../schedule/PatientAppointmentsPanel'
 import { CareTeamPanel } from './CareTeamPanel'
 import { PatientServicePanel } from '../coverage/PatientServicePanel'
+import { PatientAdmissionPanel } from '../inpatient/PatientAdmissionPanel'
 import { PatientDocumentsPanel } from '../documents/PatientDocumentsPanel'
 import {
   contactDataSchema,
@@ -149,6 +150,8 @@ export function PatientPage() {
             <Item label="Domicilio">{p.address ?? 'Sin cargar'}</Item>
           </dl>
         </Panel>
+
+        <PatientAdmissionPanel patientId={p.id} />
 
         <CareTeamPanel patientId={p.id} patientName={displayName(p)} />
 
