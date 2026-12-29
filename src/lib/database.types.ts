@@ -233,6 +233,96 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"billing_period": {
+                  Row: {
+                    "created_at": string,"id": string,"institution_id": string,"period": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"institution_id": string,"period": string,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"institution_id"?: string,"period"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_period_institution_id_fkey"
+      columns: ["institution_id"]
+isOneToOne: false
+      referencedRelation: "institution"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_period_event": {
+                  Row: {
+                    "billing_period_id": string,"id": string,"institution_id": string,"kind": string,"occurred_at": string,"occurred_by": string | null,"patient_count": number | null,"reason": string | null,"submitted_authorizations": number | null,"total_amount": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_period_id": string,"id"?: string,"institution_id": string,"kind": string,"occurred_at"?: string,"occurred_by"?: string | null,"patient_count"?: number | null,"reason"?: string | null,"submitted_authorizations"?: number | null,"total_amount"?: number | null
+                  }
+                  Update: {
+                    "billing_period_id"?: string,"id"?: string,"institution_id"?: string,"kind"?: string,"occurred_at"?: string,"occurred_by"?: string | null,"patient_count"?: number | null,"reason"?: string | null,"submitted_authorizations"?: number | null,"total_amount"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_period_event_institution_id_billing_period_id_fkey"
+      columns: ["institution_id","billing_period_id"]
+isOneToOne: false
+      referencedRelation: "billing_period"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "billing_period_event_occurred_by_fkey"
+      columns: ["occurred_by"]
+isOneToOne: false
+      referencedRelation: "user_profile"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_snapshot_line": {
+                  Row: {
+                    "amount": number,"authorization_id": string | null,"document_number": string | null,"event_id": string,"id": string,"institution_id": string,"member_number": string | null,"patient_id": string,"patient_name": string,"payer_id": string,"payer_name": string,"quantity": number,"service_code": string | null,"service_id": string,"service_name": string,"source": string,"unit_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"authorization_id"?: string | null,"document_number"?: string | null,"event_id": string,"id"?: string,"institution_id": string,"member_number"?: string | null,"patient_id": string,"patient_name": string,"payer_id": string,"payer_name": string,"quantity": number,"service_code"?: string | null,"service_id": string,"service_name": string,"source": string,"unit_price": number
+                  }
+                  Update: {
+                    "amount"?: number,"authorization_id"?: string | null,"document_number"?: string | null,"event_id"?: string,"id"?: string,"institution_id"?: string,"member_number"?: string | null,"patient_id"?: string,"patient_name"?: string,"payer_id"?: string,"payer_name"?: string,"quantity"?: number,"service_code"?: string | null,"service_id"?: string,"service_name"?: string,"source"?: string,"unit_price"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_snapshot_line_institution_id_authorization_id_fkey"
+      columns: ["institution_id","authorization_id"]
+isOneToOne: false
+      referencedRelation: "payer_authorization"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "billing_snapshot_line_institution_id_event_id_fkey"
+      columns: ["institution_id","event_id"]
+isOneToOne: false
+      referencedRelation: "billing_period_event"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "billing_snapshot_line_institution_id_patient_id_fkey"
+      columns: ["institution_id","patient_id"]
+isOneToOne: false
+      referencedRelation: "patient"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "billing_snapshot_line_institution_id_payer_id_fkey"
+      columns: ["institution_id","payer_id"]
+isOneToOne: false
+      referencedRelation: "payer"
+      referencedColumns: ["institution_id","id"]
+    },{
+      foreignKeyName: "billing_snapshot_line_institution_id_service_id_fkey"
+      columns: ["institution_id","service_id"]
+isOneToOne: false
+      referencedRelation: "service"
+      referencedColumns: ["institution_id","id"]
+    }
+                  ]
                 },"care_team_member": {
                   Row: {
                     "created_at": string,"created_by": string | null,"end_reason": string | null,"ended_at": string | null,"ended_by": string | null,"id": string,"institution_id": string,"patient_id": string,"professional_id": string,"team_role": string,"valid_from": string,"valid_to": string | null
@@ -1334,11 +1424,17 @@ isOneToOne: false
 "authorization_board":
 { Args: { "p_institution_id": string,"p_period": string }; Returns: Json
                            },
+"billing_preview":
+{ Args: { "p_institution_id": string,"p_period": string }; Returns: Json
+                           },
 "cancel_appointment":
 { Args: { "p_appointment_id": string,"p_by_institution": boolean,"p_institution_id": string,"p_reason": string }; Returns: boolean
                            },
 "change_patient_status":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_reason": string,"p_to_status_id": string }; Returns: boolean
+                           },
+"close_billing_period":
+{ Args: { "p_institution_id": string,"p_period": string }; Returns: Json
                            },
 "complete_clinical_record_export":
 { Args: { "p_export_id": string,"p_file_hash": string,"p_storage_path": string }; Returns: undefined
@@ -1444,6 +1540,9 @@ isOneToOne: false
               "end_time": string,"ends_at": string,"site_id": string,"site_name": string,"slot_date": string,"start_time": string,"starts_at": string
             }[]
                            },
+"record_billing_export":
+{ Args: { "p_institution_id": string,"p_payer_id"?: string,"p_period": string }; Returns: boolean
+                           },
 "record_clinical_record_view":
 { Args: { "p_institution_id": string,"p_patient_id": string }; Returns: boolean
                            },
@@ -1458,6 +1557,9 @@ isOneToOne: false
                            },
 "remove_holiday":
 { Args: { "p_holiday_id": string,"p_institution_id": string }; Returns: boolean
+                           },
+"reopen_billing_period":
+{ Args: { "p_institution_id": string,"p_period": string,"p_reason": string }; Returns: boolean
                            },
 "request_authorization":
 { Args: { "p_institution_id": string,"p_patient_id": string,"p_period": string,"p_service_id"?: string }; Returns: string
