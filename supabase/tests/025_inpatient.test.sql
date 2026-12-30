@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(28);
+select plan(31);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('a0000000-0000-0000-0000-000000000001', 'direccion.a@ronda.test', '{"full_name":"Dirección A"}'),
@@ -83,6 +83,16 @@ select pg_temp.login('a0000000-0000-0000-0000-000000000003');
 select set_config('test.adm2', public.admit_patient('11111111-1111-1111-1111-111111111111', '70000000-0000-0000-0000-000000000002', pg_temp.v('bed2'), 'Urgencia')::text, true);
 reset role;
 select is((select warning from private.admission_days(pg_temp.v('adm2'))), 'pending', 'Sin días cargados, figura pendiente');
+
+-- Avisos para el Panel de turnos: Ana con aviso (2 de 12), Bruno pendiente.
+select pg_temp.login('a0000000-0000-0000-0000-000000000003');
+select is(public.inpatient_alerts('11111111-1111-1111-1111-111111111111'), '{"warning": 1, "exceeded": 0, "pending": 1}'::jsonb,
+          'Administración ve cuántas internaciones tienen aviso o están pendientes');
+select pg_temp.login('a0000000-0000-0000-0000-000000000006');
+select is(public.inpatient_alerts('11111111-1111-1111-1111-111111111111'), null, 'Recepción no ve los avisos de internación');
+select pg_temp.login('b0000000-0000-0000-0000-000000000001');
+select is(public.inpatient_alerts('11111111-1111-1111-1111-111111111111'), null, 'Dirección de B no ve los avisos de A');
+reset role;
 
 -- Enfermería ve a los internados y su HC.
 select pg_temp.login('a0000000-0000-0000-0000-000000000007');

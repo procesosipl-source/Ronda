@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 import { Modal } from '../../components/Modal'
 import { authorizationAlerts } from '../authorizations/authorizationsApi'
 import { authorizationManagerRoles } from '../authorizations/authorizationRules'
+import { inpatientAlerts } from '../inpatient/inpatientApi'
+import { inpatientAlertItems, inpatientAlertRoles } from '../inpatient/inpatientRules'
 import { Notice, primaryButtonClass, tertiaryButtonClass } from '../../components/Notice'
 import { secondaryButtonClass, selectClass } from '../../components/Panel'
 import { useAuth } from '../auth/authContext'
@@ -116,6 +118,9 @@ export function DayPanelPage() {
   const siteName = siteFilter === '' ? (sites.data?.length === 1 ? sites.data[0]?.name : 'Todas las sedes') : sites.data?.find((s) => s.id === siteFilter)?.name
   const unconfirmed = countBy(visible, 'unconfirmed', now)
   const overdue = isToday ? pendingNoShows(visible, now) : 0
+  const seesInpatient = current.modules.includes('inpatient') && current.roles.some((r) => inpatientAlertRoles.includes(r.code))
+  const inpatient = useQuery({ queryKey: ['inpatient-alerts', current.id], enabled: seesInpatient, queryFn: () => inpatientAlerts(current.id) })
+  const inpatientItems = seesInpatient && inpatient.data != null ? inpatientAlertItems(inpatient.data) : []
 
   const counters: { filter: Filter; count: number; label: string; attention: boolean }[] = [
     { filter: 'waiting', count: countBy(visible, 'waiting', now), label: 'en sala de espera', attention: false },
@@ -350,7 +355,7 @@ export function DayPanelPage() {
             <header className="border-b border-line px-4 py-3">
               <h2 className="text-[1.05rem] font-semibold">Para resolver hoy</h2>
             </header>
-            {unconfirmed === 0 && overdue === 0 ? (
+            {unconfirmed === 0 && overdue === 0 && inpatientItems.length === 0 ? (
               <p className="px-4 py-3 text-[0.88rem] text-ink-2">Nada pendiente por ahora.</p>
             ) : (
               <ul>
@@ -370,6 +375,14 @@ export function DayPanelPage() {
                     </button>
                   </li>
                 )}
+                {inpatientItems.map((item) => (
+                  <li key={item.title} className="border-b border-line last:border-b-0">
+                    <Link to="/internacion" className="block px-4 py-3 hover:bg-sunk">
+                      <span className={`block font-semibold ${item.tone === 'danger' ? 'text-danger' : 'text-warn'}`}>{item.title}</span>
+                      <span className="block text-[0.8rem] text-ink-3">{item.hint}</span>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             )}
           </section>

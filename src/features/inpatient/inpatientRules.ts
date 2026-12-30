@@ -78,3 +78,31 @@ export const warningTone: Record<DaysWarning, { bar: string; text: string; label
   exceeded: { bar: 'bg-danger', text: 'text-danger', label: 'Excede lo autorizado' },
   pending: { bar: 'bg-ink-3', text: 'text-ink-2', label: 'Pendiente de autorización' },
 }
+
+/** Quién ve los avisos de días en el Panel de turnos: los mismos roles que `private.can_view_inpatients`. */
+export const inpatientAlertRoles = ['director', 'coordinator', 'administration', 'nursing']
+
+/** Filas de "Para resolver hoy" con los avisos de días (flujo 12). Lo más urgente primero. */
+export function inpatientAlertItems(alerts: { warning: number; exceeded: number; pending: number }): { title: string; hint: string; tone: 'danger' | 'warn' }[] {
+  const items: { title: string; hint: string; tone: 'danger' | 'warn' }[] = []
+  const { exceeded, warning, pending } = alerts
+  if (exceeded > 0)
+    items.push({
+      title: exceeded === 1 ? '1 internación pasó los días autorizados' : `${exceeded} internaciones pasaron los días autorizados`,
+      hint: 'Pedí la prórroga o registrá el egreso',
+      tone: 'danger',
+    })
+  if (warning > 0)
+    items.push({
+      title: warning === 1 ? '1 internación con pocos días autorizados' : `${warning} internaciones con pocos días autorizados`,
+      hint: 'Pedí la prórroga a tiempo',
+      tone: 'warn',
+    })
+  if (pending > 0)
+    items.push({
+      title: pending === 1 ? '1 internación sin días autorizados' : `${pending} internaciones sin días autorizados`,
+      hint: 'Cargá los días que autorizó la obra social',
+      tone: 'warn',
+    })
+  return items
+}

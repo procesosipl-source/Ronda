@@ -150,3 +150,16 @@ export async function patientAdmission(institutionId: string, patientId: string)
   if (data === null) return undefined
   return (data as { admission: PatientAdmission | null }).admission
 }
+
+export interface InpatientAlerts {
+  warning: number
+  exceeded: number
+  pending: number
+}
+
+/** Avisos de días para el Panel de turnos. null: el rol no ve internación. */
+export async function inpatientAlerts(institutionId: string): Promise<InpatientAlerts | null> {
+  const { data, error } = await supabase.rpc('inpatient_alerts', { p_institution_id: institutionId })
+  if (error !== null) throw toError(error, 'No pudimos cargar los avisos de internación.')
+  return data as InpatientAlerts | null
+}
