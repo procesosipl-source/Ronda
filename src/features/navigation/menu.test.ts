@@ -126,3 +126,10 @@ describe('bottomBarSections con medicación', () => {
     expect(labels(['director'])).toEqual(['Inicio', 'Agenda', 'Pacientes'])
   })
 })
+
+describe('Ronda para los profesionales', () => {
+  it('la ven en el menú, pero no en la barra de abajo (solo consultan; registra Enfermería)', () => {
+    expect(labels(['professional'])).toContain('Ronda')
+    expect(bottomBarSections(['professional'], ['medication']).map((s) => s.shortLabel ?? s.label)).toEqual(['Mi día', 'Agenda', 'Pacientes'])
+  })
+})

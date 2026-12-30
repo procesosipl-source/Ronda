@@ -99,6 +99,9 @@ with nuevos (institution_id, first_name, last_name, chosen_name, document_type, 
     ('a0000000-0000-0000-0000-00000000000a'::uuid, 'Rosa',     'Álvarez',  null,    'dni',      '12.444.504', date '1956-01-30', 'F', '261 555-0104'),
     ('a0000000-0000-0000-0000-00000000000a'::uuid, 'Lucía',    'Peña',     null,    'passport', 'AB123456',   date '1989-05-17', 'F', null),
     ('a0000000-0000-0000-0000-00000000000a'::uuid, 'Tomás',    'Ibáñez',   null,    'dni',      '50.555.605', date '2010-09-09', 'M', '261 555-0106'),
+    -- Hernán y Graciela tienen turno hoy en el Panel; Rosa y Vale, que también estaban, quedan internados más abajo.
+    ('a0000000-0000-0000-0000-00000000000a'::uuid, 'Hernán',   'Sosa',     null,    'dni',      '33.777.807', date '1987-04-21', 'M', '261 555-0107'),
+    ('a0000000-0000-0000-0000-00000000000a'::uuid, 'Graciela', 'Videla',   null,    'dni',      '27.888.908', date '1979-12-03', 'F', '261 555-0108'),
     ('b0000000-0000-0000-0000-00000000000b'::uuid, 'Camila',   'Pérez',    null,    'dni',      '41.666.706', date '1999-02-11', 'F', '261 555-0201'),
     -- Mismo DNI que Martina Pérez, pero en otra institución: los padrones están aislados (flujo 01).
     ('b0000000-0000-0000-0000-00000000000b'::uuid, 'Martina',  'Pérez',    null,    'dni',      '40111201',   date '1998-03-14', 'F', null)
@@ -134,6 +137,8 @@ from (values
   ('12.444.504', 'PAMI',          '15-12444504-0'),
   ('AB123456',   'Particular',    null),
   ('50.555.605', 'Swiss Medical', '80012345'),
+  ('33.777.807', 'OSDE',          '61 445566 2 01'),
+  ('27.888.908', 'PAMI',          '15-27888908-0'),
   ('41.666.706', 'OSDE',          '61 998877 1 01'),
   ('40111201',   'OSEP',          '0401112/00')
 ) as c(document_number, payer_name, member_number)
@@ -260,8 +265,8 @@ hoy (document_number, professional_id, session_type, starts, minutes, status, co
   select * from (values
     ('38.222.302', 'c0000000-0000-0000-0000-000000000001'::uuid, 'Terapia individual',   interval '-3 hours',     45, 'attended',    true,  interval '-3 hours 5 minutes', interval '-3 hours', interval '-2 hours 15 minutes'),
     ('40.111.201', 'c0000000-0000-0000-0000-000000000001'::uuid, 'Terapia individual',   interval '-25 minutes',  45, 'in_progress', true,  interval '-30 minutes', interval '-20 minutes', null::interval),
-    ('12.444.504', 'c0000000-0000-0000-0000-000000000002'::uuid, 'Consulta psiquiátrica', interval '-5 minutes',  30, 'waiting',     false, interval '-18 minutes', null::interval, null::interval),
-    ('45.333.403', 'c0000000-0000-0000-0000-000000000003'::uuid, 'Orientación familiar', interval '10 minutes',   45, 'waiting',     true,  interval '-6 minutes',  null::interval, null::interval),
+    ('27.888.908', 'c0000000-0000-0000-0000-000000000002'::uuid, 'Consulta psiquiátrica', interval '-5 minutes',  30, 'waiting',     false, interval '-18 minutes', null::interval, null::interval),
+    ('33.777.807', 'c0000000-0000-0000-0000-000000000003'::uuid, 'Orientación familiar', interval '10 minutes',   45, 'waiting',     true,  interval '-6 minutes',  null::interval, null::interval),
     ('50.555.605', 'c0000000-0000-0000-0000-000000000003'::uuid, 'Orientación familiar', interval '1 hour',       45, 'confirmed',   true,  null::interval, null::interval, null::interval),
     ('AB123456',   'c0000000-0000-0000-0000-000000000003'::uuid, 'Admisión',             interval '2 hours',      45, 'scheduled',   false, null::interval, null::interval, null::interval)
   ) as v

@@ -60,7 +60,7 @@ export function startPath(roles: readonly string[]): '/' | '/panel' | '/mi-dia' 
 export const menuSections: readonly MenuSection[] = [
   { key: 'home', label: 'Inicio', icon: 'home', group: 'daily', roles: homeRoles, path: '/' },
   { key: 'my-day', label: 'Mi día', icon: 'home', group: 'daily', roles: ['professional'], path: '/mi-dia' },
-  { key: 'round', label: 'Ronda', icon: 'pill', group: 'daily', roles: ['director', 'nursing'], module: 'medication', path: '/ronda' },
+  { key: 'round', label: 'Ronda', icon: 'pill', group: 'daily', roles: ['director', 'nursing', 'professional'], module: 'medication', path: '/ronda' },
   { key: 'day-panel', label: 'Panel de turnos', icon: 'clipboard', group: 'daily', roles: everyone, path: '/panel', shortLabel: 'Panel' },
   { key: 'schedule', label: 'Agenda', icon: 'calendar', group: 'daily', roles: ['director', 'coordinator', 'administration', 'reception', 'professional'], path: '/agenda' },
   { key: 'patients', label: 'Pacientes', icon: 'user', group: 'daily', roles: everyone, path: '/pacientes' },
